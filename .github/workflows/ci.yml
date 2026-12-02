@@ -29,7 +29,7 @@ jobs:
       - name: Testes dos metadados (sem org)
         run: pytest -q
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: npm install --global @salesforce/cli

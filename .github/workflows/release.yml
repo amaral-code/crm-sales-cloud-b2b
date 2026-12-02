@@ -20,7 +20,7 @@ jobs:
       # sem requirements.txt neste repositório: o cache do pip não tem do que partir
       - run: pip install pytest
       - run: pytest -q
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: npm install --global @salesforce/cli
