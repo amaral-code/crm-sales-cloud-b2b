@@ -1,2 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Pediu_Demonstracao__c</fullName><description>O lead pediu uma demonstração do produto.</description><inlineHelpText>O lead pediu uma demonstração do produto.</inlineHelpText><label>Pediu demonstração</label><type>Checkbox</type><defaultValue>false</defaultValue></CustomField>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pediu_Demonstracao__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>O lead pediu uma demonstração do produto.</description>
+    <inlineHelpText>O lead pediu uma demonstração do produto.</inlineHelpText>
+    <label>Pediu demonstração</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Checkbox</type>
+</CustomField>

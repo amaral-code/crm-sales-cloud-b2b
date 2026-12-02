@@ -1,2 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata"><sorted>false</sorted><standardValue><fullName>Google Ads</fullName><default>false</default><label>Google Ads</label></standardValue><standardValue><fullName>LinkedIn Ads</fullName><default>false</default><label>LinkedIn Ads</label></standardValue><standardValue><fullName>E-mail</fullName><default>false</default><label>E-mail</label></standardValue><standardValue><fullName>Webinar</fullName><default>false</default><label>Webinar</label></standardValue><standardValue><fullName>Evento</fullName><default>false</default><label>Evento</label></standardValue><standardValue><fullName>Indicação</fullName><default>false</default><label>Indicação</label></standardValue><standardValue><fullName>Orgânico</fullName><default>false</default><label>Orgânico</label></standardValue></StandardValueSet>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Google Ads</fullName>
+        <default>false</default>
+        <label>Google Ads</label>
+    </standardValue>
+    <standardValue>
+        <fullName>LinkedIn Ads</fullName>
+        <default>false</default>
+        <label>LinkedIn Ads</label>
+    </standardValue>
+    <standardValue>
+        <fullName>E-mail</fullName>
+        <default>false</default>
+        <label>E-mail</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Webinar</fullName>
+        <default>false</default>
+        <label>Webinar</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Evento</fullName>
+        <default>false</default>
+        <label>Evento</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Indicação</fullName>
+        <default>false</default>
+        <label>Indicação</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Orgânico</fullName>
+        <default>false</default>
+        <label>Orgânico</label>
+    </standardValue>
+</StandardValueSet>

@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Plano__c</fullName><description>Plano de plataforma contratado.</description><inlineHelpText>Plano de plataforma contratado.</inlineHelpText><label>Plano</label><required>false</required><type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted><value><fullName>NovaCRM Starter</fullName><default>false</default><label>NovaCRM Starter</label></value><value><fullName>NovaCRM Pro</fullName><default>false</default><label>NovaCRM Pro</label></value><value><fullName>NovaCRM Enterprise</fullName><default>false</default><label>NovaCRM Enterprise</label></value></valueSetDefinition></valueSet></CustomField>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Plano__c</fullName>
+    <description>Plano de plataforma contratado.</description>
+    <inlineHelpText>Plano de plataforma contratado.</inlineHelpText>
+    <label>Plano</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>NovaCRM Starter</fullName>
+                <default>false</default>
+                <label>NovaCRM Starter</label>
+            </value>
+            <value>
+                <fullName>NovaCRM Pro</fullName>
+                <default>false</default>
+                <label>NovaCRM Pro</label>
+            </value>
+            <value>
+                <fullName>NovaCRM Enterprise</fullName>
+                <default>false</default>
+                <label>NovaCRM Enterprise</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

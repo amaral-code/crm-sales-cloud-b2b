@@ -105,7 +105,27 @@
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
     <layoutSections>
-        <customLabel>true</customLabel><detailHeading>true</detailHeading><editHeading>true</editHeading><label>NovaTech</label><layoutColumns><layoutItems><behavior>Edit</behavior><field>Motivo_da_Perda__c</field></layoutItems><layoutItems><behavior>Readonly</behavior><field>Dias_na_Etapa_Atual__c</field></layoutItems></layoutColumns><layoutColumns><layoutItems><behavior>Edit</behavior><field>Alerta_Parada_Enviado_em__c</field></layoutItems></layoutColumns><style>TwoColumnsTopToBottom</style>
+        <customLabel>true</customLabel>
+        <detailHeading>true</detailHeading>
+        <editHeading>true</editHeading>
+        <label>NovaTech</label>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Motivo_da_Perda__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Dias_na_Etapa_Atual__c</field>
+            </layoutItems>
+        </layoutColumns>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Alerta_Parada_Enviado_em__c</field>
+            </layoutItems>
+        </layoutColumns>
+        <style>TwoColumnsTopToBottom</style>
     </layoutSections>
     <layoutSections>
         <customLabel>false</customLabel>

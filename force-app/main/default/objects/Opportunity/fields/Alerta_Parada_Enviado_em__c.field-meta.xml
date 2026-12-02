@@ -1,2 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Alerta_Parada_Enviado_em__c</fullName><description>Preenchido pelo Flow de oportunidade parada, para não repetir o alerta todo dia.</description><inlineHelpText>Preenchido pelo Flow de oportunidade parada, para não repetir o alerta todo dia.</inlineHelpText><label>Alerta de parada enviado em</label><required>false</required><type>Date</type></CustomField>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Alerta_Parada_Enviado_em__c</fullName>
+    <description>Preenchido pelo Flow de oportunidade parada, para não repetir o alerta todo dia.</description>
+    <inlineHelpText>Preenchido pelo Flow de oportunidade parada, para não repetir o alerta todo dia.</inlineHelpText>
+    <label>Alerta de parada enviado em</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

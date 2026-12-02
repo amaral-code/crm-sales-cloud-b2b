@@ -122,7 +122,39 @@
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
     <layoutSections>
-        <customLabel>true</customLabel><detailHeading>true</detailHeading><editHeading>true</editHeading><label>NovaTech</label><layoutColumns><layoutItems><behavior>Edit</behavior><field>Porte_da_Empresa__c</field></layoutItems><layoutItems><behavior>Edit</behavior><field>Visitas_ao_Site__c</field></layoutItems><layoutItems><behavior>Edit</behavior><field>Emails_Abertos__c</field></layoutItems></layoutColumns><layoutColumns><layoutItems><behavior>Edit</behavior><field>Participou_de_Webinar__c</field></layoutItems><layoutItems><behavior>Edit</behavior><field>Pediu_Demonstracao__c</field></layoutItems><layoutItems><behavior>Edit</behavior><field>Score_do_Lead__c</field></layoutItems></layoutColumns><style>TwoColumnsTopToBottom</style>
+        <customLabel>true</customLabel>
+        <detailHeading>true</detailHeading>
+        <editHeading>true</editHeading>
+        <label>NovaTech</label>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Porte_da_Empresa__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Visitas_ao_Site__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Emails_Abertos__c</field>
+            </layoutItems>
+        </layoutColumns>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Participou_de_Webinar__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Pediu_Demonstracao__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Score_do_Lead__c</field>
+            </layoutItems>
+        </layoutColumns>
+        <style>TwoColumnsTopToBottom</style>
     </layoutSections>
     <layoutSections>
         <customLabel>false</customLabel>

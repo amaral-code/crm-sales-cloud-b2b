@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Score_do_Lead__c</fullName><description>Chance de conversão de 0 a 100, preenchida pelo modelo do projeto 14.</description><inlineHelpText>Chance de conversão de 0 a 100, preenchida pelo modelo do projeto 14.</inlineHelpText><label>Score do lead</label><required>false</required><type>Number</type><precision>3</precision><scale>0</scale><unique>false</unique><externalId>false</externalId></CustomField>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Score_do_Lead__c</fullName>
+    <description>Chance de conversão de 0 a 100, preenchida pelo modelo do projeto 14.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Chance de conversão de 0 a 100, preenchida pelo modelo do projeto 14.</inlineHelpText>
+    <label>Score do lead</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

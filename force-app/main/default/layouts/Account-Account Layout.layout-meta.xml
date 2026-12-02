@@ -96,7 +96,31 @@
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>
     <layoutSections>
-        <customLabel>true</customLabel><detailHeading>true</detailHeading><editHeading>true</editHeading><label>NovaTech</label><layoutColumns><layoutItems><behavior>Edit</behavior><field>Porte_da_Empresa__c</field></layoutItems><layoutItems><behavior>Edit</behavior><field>Plano__c</field></layoutItems></layoutColumns><layoutColumns><layoutItems><behavior>Edit</behavior><field>MRR__c</field></layoutItems><layoutItems><behavior>Edit</behavior><field>Situacao_do_Cliente__c</field></layoutItems></layoutColumns><style>TwoColumnsTopToBottom</style>
+        <customLabel>true</customLabel>
+        <detailHeading>true</detailHeading>
+        <editHeading>true</editHeading>
+        <label>NovaTech</label>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Porte_da_Empresa__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Plano__c</field>
+            </layoutItems>
+        </layoutColumns>
+        <layoutColumns>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>MRR__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Situacao_do_Cliente__c</field>
+            </layoutItems>
+        </layoutColumns>
+        <style>TwoColumnsTopToBottom</style>
     </layoutSections>
     <layoutSections>
         <customLabel>false</customLabel>

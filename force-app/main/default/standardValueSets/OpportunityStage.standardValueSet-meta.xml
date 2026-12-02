@@ -1,2 +1,58 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata"><sorted>false</sorted><standardValue><fullName>Qualificação</fullName><default>true</default><label>Qualificação</label><closed>false</closed><forecastCategory>Pipeline</forecastCategory><probability>10</probability><won>false</won></standardValue><standardValue><fullName>Descoberta</fullName><default>false</default><label>Descoberta</label><closed>false</closed><forecastCategory>Pipeline</forecastCategory><probability>25</probability><won>false</won></standardValue><standardValue><fullName>Proposta</fullName><default>false</default><label>Proposta</label><closed>false</closed><forecastCategory>Pipeline</forecastCategory><probability>50</probability><won>false</won></standardValue><standardValue><fullName>Negociação</fullName><default>false</default><label>Negociação</label><closed>false</closed><forecastCategory>BestCase</forecastCategory><probability>75</probability><won>false</won></standardValue><standardValue><fullName>Fechada Ganha</fullName><default>false</default><label>Fechada Ganha</label><closed>true</closed><forecastCategory>Closed</forecastCategory><probability>100</probability><won>true</won></standardValue><standardValue><fullName>Fechada Perdida</fullName><default>false</default><label>Fechada Perdida</label><closed>true</closed><forecastCategory>Omitted</forecastCategory><probability>0</probability><won>false</won></standardValue></StandardValueSet>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Qualificação</fullName>
+        <default>false</default>
+        <label>Qualificação</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>10</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Descoberta</fullName>
+        <default>false</default>
+        <label>Descoberta</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>25</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Proposta</fullName>
+        <default>false</default>
+        <label>Proposta</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>50</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Negociação</fullName>
+        <default>false</default>
+        <label>Negociação</label>
+        <closed>false</closed>
+        <forecastCategory>BestCase</forecastCategory>
+        <probability>75</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Fechada Ganha</fullName>
+        <default>false</default>
+        <label>Fechada Ganha</label>
+        <closed>true</closed>
+        <forecastCategory>Closed</forecastCategory>
+        <probability>100</probability>
+        <won>true</won>
+    </standardValue>
+    <standardValue>
+        <fullName>Fechada Perdida</fullName>
+        <default>false</default>
+        <label>Fechada Perdida</label>
+        <closed>true</closed>
+        <forecastCategory>Omitted</forecastCategory>
+        <probability>0</probability>
+        <won>false</won>
+    </standardValue>
+</StandardValueSet>

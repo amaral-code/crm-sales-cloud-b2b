@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata"><sorted>false</sorted><standardValue><fullName>Novo negócio</fullName><default>false</default><label>Novo negócio</label></standardValue><standardValue><fullName>Expansão</fullName><default>false</default><label>Expansão</label></standardValue></StandardValueSet>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Novo negócio</fullName>
+        <default>false</default>
+        <label>Novo negócio</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Expansão</fullName>
+        <default>false</default>
+        <label>Expansão</label>
+    </standardValue>
+</StandardValueSet>
