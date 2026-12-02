@@ -71,6 +71,15 @@ def test_origens_do_lead_iguais_as_do_gerador():
     assert [v.text for v in valores] == ["Google Ads", "LinkedIn Ads", "E-mail", "Webinar", "Evento", "Indicação", "Orgânico"]
 
 
+def test_status_do_lead_iguais_aos_do_gerador():
+    # o gerador usa novo, em_qualificacao, descartado e convertido; status em inglês deixaria
+    # os 5.650 leads descartados sem lugar na migração
+    valores = ler("standardValueSets/LeadStatus.standardValueSet-meta.xml").findall("m:standardValue", NS)
+    status = [(v.find("m:fullName", NS).text, v.find("m:converted", NS).text) for v in valores]
+    assert status == [("Novo", "false"), ("Em qualificação", "false"), ("Descartado", "false"), ("Convertido", "true")]
+    assert valores[0].find("m:default", NS).text == "true"
+
+
 def campos_existentes():
     padrao = {"StageName", "Amount", "CloseDate", "IsClosed", "Email", "Phone", "LastStageChangeDate", "CreatedDate"}
     return padrao | {p.name.split(".")[0] for p in FONTE.glob("objects/*/fields/*.field-meta.xml")}

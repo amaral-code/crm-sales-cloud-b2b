@@ -7,6 +7,7 @@
     </types>
     <types>
         <members>LeadSource</members>
+        <members>LeadStatus</members>
         <members>OpportunityStage</members>
         <members>OpportunityType</members>
         <name>StandardValueSet</name>

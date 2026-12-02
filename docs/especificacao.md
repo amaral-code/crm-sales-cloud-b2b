@@ -19,6 +19,7 @@ Global porque Lead e Conta usam a mesma lista: mudou num lugar, muda nos dois.
 | Rótulo | Nome de API | Tipo | Observação |
 | --- | --- | --- | --- |
 | Origem do lead (padrão) | `LeadSource` | Lista | valores: Google Ads, LinkedIn Ads, E-mail, Webinar, Evento, Indicação, Orgânico |
+| Status do lead (padrão) | `Status` | Lista | Novo (padrão), Em qualificação, Descartado, Convertido (status de conversão): os 4 do gerador |
 | Porte da empresa | `Porte_da_Empresa__c` | Lista (global) | conjunto `Porte_da_Empresa` |
 | Visitas ao site | `Visitas_ao_Site__c` | Número (4, 0) | |
 | E-mails abertos | `Emails_Abertos__c` | Número (4, 0) | |
