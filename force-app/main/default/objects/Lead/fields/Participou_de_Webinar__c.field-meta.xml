@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Participou_de_Webinar__c</fullName><description>O lead assistiu a algum webinar.</description><inlineHelpText>O lead assistiu a algum webinar.</inlineHelpText><label>Participou de webinar</label><type>Checkbox</type><defaultValue>false</defaultValue></CustomField>

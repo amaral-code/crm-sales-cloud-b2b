@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Porte_da_Empresa__c</fullName><description>Faixa de funcionários da conta.</description><inlineHelpText>Faixa de funcionários da conta.</inlineHelpText><label>Porte da empresa</label><required>false</required><type>Picklist</type><valueSet><restricted>true</restricted><valueSetName>Porte_da_Empresa</valueSetName></valueSet></CustomField>

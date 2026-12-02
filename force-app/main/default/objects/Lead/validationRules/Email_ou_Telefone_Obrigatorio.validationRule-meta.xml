@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Email_ou_Telefone_Obrigatorio</fullName><active>true</active><description>Lead sem e-mail nem telefone não tem como ser contatado.</description><errorConditionFormula>ISBLANK(Email) &amp;&amp; ISBLANK(Phone)</errorConditionFormula><errorMessage>Informe e-mail ou telefone.</errorMessage></ValidationRule>

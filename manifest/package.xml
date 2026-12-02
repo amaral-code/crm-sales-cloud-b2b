@@ -40,6 +40,16 @@
         <name>Queue</name>
     </types>
     <types>
+        <members>Lead-Lead Layout</members>
+        <members>Account-Account Layout</members>
+        <members>Opportunity-Opportunity Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>NovaTech_Vendas</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
         <members>Distribuicao_de_Leads</members>
         <members>Follow_up_da_Proposta</members>
         <members>Alerta_de_Oportunidade_Parada</members>

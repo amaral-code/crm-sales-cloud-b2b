@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Valor_Obrigatorio_na_Proposta</fullName><active>true</active><description>A partir da Proposta, a oportunidade entra no pipeline e precisa de valor.</description><errorConditionFormula>CASE(StageName, "Proposta", 1, "Negociação", 1, "Fechada Ganha", 1, 0) = 1 &amp;&amp; (ISBLANK(Amount) || Amount &lt;= 0)</errorConditionFormula><errorDisplayField>Amount</errorDisplayField><errorMessage>Informe o valor a partir da etapa Proposta.</errorMessage></ValidationRule>
