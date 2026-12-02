@@ -1,6 +1,6 @@
 # Especificação do CRM de vendas da NovaTech
 
-O que configurar na org Salesforce, com os nomes de API exatos: é por eles que o `sf project retrieve` traz cada peça para o Git. Os dados vêm do projeto 03 (migração); aqui fica a estrutura.
+O que existe na org Salesforce, com os nomes de API exatos. Cada peça está em `force-app/` e entra na org por `sf project deploy`. Os dados vêm do projeto 03 (migração); aqui fica a estrutura.
 
 Princípio: **usar o padrão do Salesforce antes de criar campo novo.** Origem do lead já existe (`LeadSource`), tipo de oportunidade também (`Type`), e a data da última mudança de etapa também (`LastStageChangeDate`).
 
@@ -66,8 +66,10 @@ São as mesmas etapas do gerador (projeto 01), do SQL (09) e do dashboard (10).
 | --- | --- | --- | --- |
 | Oportunidade | `Motivo_Obrigatorio_na_Perda` | `ISPICKVAL(StageName, "Fechada Perdida") && ISBLANK(TEXT(Motivo_da_Perda__c))` | Informe o motivo da perda. (no campo Motivo da perda) |
 | Oportunidade | `Valor_Obrigatorio_na_Proposta` | `CASE(StageName, "Proposta", 1, "Negociação", 1, "Fechada Ganha", 1, 0) = 1 && (ISBLANK(Amount) || Amount <= 0)` | Informe o valor a partir da etapa Proposta. (no campo Valor) |
-| Oportunidade | `Fechamento_Nao_Pode_Estar_no_Passado` | `NOT(IsClosed) && CloseDate < TODAY()` | Oportunidade aberta não pode ter data de fechamento no passado. (no campo Data de fechamento) |
+| Oportunidade | `Fechamento_Nao_Pode_Estar_no_Passado` | `NOT(IsClosed) && CloseDate < TODAY() && (ISNEW() \|\| ISCHANGED(CloseDate))` | Oportunidade aberta não pode ter data de fechamento no passado. (no campo Data de fechamento) |
 | Lead | `Email_ou_Telefone_Obrigatorio` | `ISBLANK(Email) && ISBLANK(Phone)` | Informe e-mail ou telefone. |
+
+A regra da data só barra quem **cria** a oportunidade ou **muda** a data para o passado. A primeira versão barrava qualquer edição de oportunidade já vencida, e o Flow 3 falhou no primeiro teste: as 13 oportunidades paradas da org tinham data vencida (é comum: quem para de mexer também não atualiza a data), e a regra recusou gravar a data do alerta nelas.
 
 ## 5. Filas
 
@@ -82,7 +84,8 @@ São as mesmas etapas do gerador (projeto 01), do SQL (09) e do dashboard (10).
 
 - **Nome de API:** `Distribuicao_de_Leads`
 - **Tipo:** acionado por registro, Lead, **quando criado**, otimizado para **ações e registros relacionados** (depois de salvar)
-- **Lógica:** se `Porte_da_Empresa__c` for 201-1000 ou 1000+, o proprietário vira a fila `Vendas_Enterprise`; senão, `Vendas_PME`.
+- **Lógica:** a fórmula `NomeDaFila` devolve `Vendas_Enterprise` se `Porte_da_Empresa__c` for 201-1000 ou 1000+, e `Vendas_PME` no resto (porte vazio inclusive); o Flow busca a fila por esse nome e passa o lead para ela.
+- **Por que fórmula e não decisão com dois caminhos:** uma busca e uma atualização só, em vez de duas cópias de cada.
 - **Por quê:** empresa grande tem ciclo e negociação diferentes; vai para o time que vende para elas.
 
 ### Flow 2: Follow-up da proposta
@@ -95,8 +98,9 @@ São as mesmas etapas do gerador (projeto 01), do SQL (09) e do dashboard (10).
 ### Flow 3: Alerta de oportunidade parada
 
 - **Nome de API:** `Alerta_de_Oportunidade_Parada`
-- **Tipo:** agendado, todo dia às 8h
-- **Objeto e filtro:** Oportunidade com `IsClosed = false` e `Dias_na_Etapa_Atual__c > 30` e (`Alerta_Parada_Enviado_em__c` vazio ou há mais de 7 dias)
+- **Tipo:** agendado, todo dia às 8h de Brasília (a org está em `America/Sao_Paulo`; o horário do metadado é lido no fuso da org)
+- **Objeto e filtro:** Oportunidade com `IsClosed = false` e `Dias_na_Etapa_Atual__c > 30`
+- **Decisão:** só segue se `Alerta_Parada_Enviado_em__c` estiver vazio ou for de 7 dias atrás ou antes (o filtro de entrada não aceita data relativa a hoje, por isso fica na decisão)
 - **Lógica:** para cada uma, cria uma Tarefa para o proprietário, assunto "Oportunidade parada há mais de 30 dias na mesma etapa", e grava a data de hoje em `Alerta_Parada_Enviado_em__c`.
 - **Por quê:** oportunidade parada esfria; o campo de data evita uma tarefa repetida por dia.
 
@@ -114,12 +118,15 @@ Pasta de relatórios **NovaTech Vendas** (`NovaTech_Vendas`).
 
 Painel **Painel do gerente comercial**, na mesma pasta, com um componente por relatório: funil, barras por vendedor, coluna por mês, rosca por origem e tabela das paradas.
 
-## 8. Como cada peça entra no Git
-
-Depois de configurar no Setup:
+## 8. Como cada peça vai para a org e volta para o Git
 
 ```bash
-sf project retrieve start --manifest manifest/package.xml
+sf project deploy start --manifest manifest/package.xml --test-level NoTestRun   # Git -> org
+sf project retrieve start --manifest manifest/package.xml                         # org -> Git
 ```
 
-O [manifesto](../manifest/package.xml) lista cada peça acima pelo nome de API. O que não estiver nele não vem para o Git.
+O [manifesto](../manifest/package.xml) lista cada peça acima pelo nome de API. O que não estiver nele não vai nem volta. Quem usar os campos precisa do conjunto de permissões `NovaTech_Vendas` (campo criado por metadado nasce invisível):
+
+```bash
+sf org assign permset --name NovaTech_Vendas
+```

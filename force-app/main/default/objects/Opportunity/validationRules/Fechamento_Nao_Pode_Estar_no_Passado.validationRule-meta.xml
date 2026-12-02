@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata"><fullName>Fechamento_Nao_Pode_Estar_no_Passado</fullName><active>true</active><description>Data de fechamento vencida distorce a previsão de receita.</description><errorConditionFormula>NOT(IsClosed) &amp;&amp; CloseDate &lt; TODAY()</errorConditionFormula><errorDisplayField>CloseDate</errorDisplayField><errorMessage>Oportunidade aberta não pode ter data de fechamento no passado.</errorMessage></ValidationRule>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fechamento_Nao_Pode_Estar_no_Passado</fullName>
+    <active>true</active>
+    <description>Data de fechamento vencida distorce a previsão de receita. Só barra quem cria ou muda a data: oportunidade que já venceu continua editável (o Flow de oportunidade parada precisa gravar nela).</description>
+    <errorConditionFormula>NOT(IsClosed) &amp;&amp; CloseDate &lt; TODAY() &amp;&amp; (ISNEW() || ISCHANGED(CloseDate))</errorConditionFormula>
+    <errorDisplayField>CloseDate</errorDisplayField>
+    <errorMessage>Oportunidade aberta não pode ter data de fechamento no passado.</errorMessage>
+</ValidationRule>
