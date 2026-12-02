@@ -31,7 +31,7 @@ jobs:
       - name: Sem credencial, sem deploy
         if: env.SF_AUTH_URL == ''
         run: echo "::notice::Segredo SF_AUTH_URL não configurado; deploy pulado (README, seção Deploy)."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.SF_AUTH_URL != ''
       - uses: actions/setup-node@v4
         if: env.SF_AUTH_URL != ''
