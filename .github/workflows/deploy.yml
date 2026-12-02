@@ -33,7 +33,7 @@ jobs:
         run: echo "::notice::Segredo SF_AUTH_URL não configurado; deploy pulado (README, seção Deploy)."
       - uses: actions/checkout@v7
         if: env.SF_AUTH_URL != ''
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: env.SF_AUTH_URL != ''
         with:
           node-version: "22"
