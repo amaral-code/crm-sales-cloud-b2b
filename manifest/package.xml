@@ -55,13 +55,19 @@
         <members>Alerta_de_Oportunidade_Parada</members>
         <name>Flow</name>
     </types>
-    <!-- relatórios e painéis não aceitam curinga: cada um entra pelo nome depois de criado -->
+    <!-- relatório e painel não aceitam curinga: a pasta e cada peça entram pelo nome -->
     <types>
         <members>NovaTech_Vendas</members>
+        <members>NovaTech_Vendas/Funil_por_etapa</members>
+        <members>NovaTech_Vendas/Win_rate_por_vendedor</members>
+        <members>NovaTech_Vendas/Pipeline_por_mes</members>
+        <members>NovaTech_Vendas/Leads_por_origem_e_status</members>
+        <members>NovaTech_Vendas/Oportunidades_paradas</members>
         <name>Report</name>
     </types>
     <types>
         <members>NovaTech_Vendas</members>
+        <members>NovaTech_Vendas/Painel_do_gerente_comercial</members>
         <name>Dashboard</name>
     </types>
     <version>68.0</version>
