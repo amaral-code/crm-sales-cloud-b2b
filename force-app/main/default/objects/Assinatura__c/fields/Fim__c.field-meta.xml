@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fim__c</fullName>
+    <description>Último dia; vazio enquanto ativa.</description>
+    <inlineHelpText>Último dia; vazio enquanto ativa.</inlineHelpText>
+    <label>Fim</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

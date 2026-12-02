@@ -13,6 +13,14 @@
         <name>StandardValueSet</name>
     </types>
     <types>
+        <members>Assinatura__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Assinatura__c</members>
+        <name>CustomTab</name>
+    </types>
+    <types>
         <members>Lead.Porte_da_Empresa__c</members>
         <members>Lead.Visitas_ao_Site__c</members>
         <members>Lead.Emails_Abertos__c</members>
@@ -21,12 +29,19 @@
         <members>Lead.Score_do_Lead__c</members>
         <members>Account.Porte_da_Empresa__c</members>
         <members>Account.Plano__c</members>
-        <members>Account.MRR__c</members>
+        <members>Account.MRR_Ativo__c</members>
         <members>Account.Situacao_do_Cliente__c</members>
         <members>Opportunity.Motivo_da_Perda__c</members>
         <members>Opportunity.Dias_na_Etapa_Atual__c</members>
         <members>Opportunity.Alerta_Parada_Enviado_em__c</members>
         <members>Opportunity.Entrou_na_Etapa_em__c</members>
+        <members>Assinatura__c.Conta__c</members>
+        <members>Assinatura__c.Produto__c</members>
+        <members>Assinatura__c.Oportunidade__c</members>
+        <members>Assinatura__c.MRR__c</members>
+        <members>Assinatura__c.Inicio__c</members>
+        <members>Assinatura__c.Fim__c</members>
+        <members>Assinatura__c.Status__c</members>
         <name>CustomField</name>
     </types>
     <types>
@@ -35,6 +50,8 @@
         <members>Opportunity.Fechamento_Nao_Pode_Estar_no_Passado</members>
         <members>Lead.Email_ou_Telefone_Obrigatorio</members>
         <members>Lead.Score_Entre_0_e_100</members>
+        <members>Assinatura__c.Fim_Depois_do_Inicio</members>
+        <members>Assinatura__c.Cancelada_Precisa_de_Fim</members>
         <name>ValidationRule</name>
     </types>
     <types>
@@ -44,6 +61,7 @@
     </types>
     <types>
         <members>Lead-Lead Layout</members>
+        <members>Assinatura__c-Assinatura Layout</members>
         <members>Account-Account Layout</members>
         <members>Opportunity-Opportunity Layout</members>
         <name>Layout</name>

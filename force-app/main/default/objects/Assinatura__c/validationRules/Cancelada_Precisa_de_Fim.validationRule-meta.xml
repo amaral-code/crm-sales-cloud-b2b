@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancelada_Precisa_de_Fim</fullName>
+    <active>true</active>
+    <description>Sem a data de fim, a análise de churn não sabe quando a receita parou.</description>
+    <errorConditionFormula>ISPICKVAL(Status__c, &quot;Cancelada&quot;) &amp;&amp; ISBLANK(Fim__c)</errorConditionFormula>
+    <errorDisplayField>Fim__c</errorDisplayField>
+    <errorMessage>Informe a data de fim da assinatura cancelada.</errorMessage>
+</ValidationRule>

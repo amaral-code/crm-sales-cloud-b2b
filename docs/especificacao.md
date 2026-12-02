@@ -33,7 +33,7 @@ Global porque Lead e Conta usam a mesma lista: mudou num lugar, muda nos dois.
 | --- | --- | --- | --- |
 | Porte da empresa | `Porte_da_Empresa__c` | Lista (global) | conjunto `Porte_da_Empresa` |
 | Plano | `Plano__c` | Lista | NovaCRM Starter, NovaCRM Pro, NovaCRM Enterprise |
-| MRR | `MRR__c` | Moeda (16, 2) | receita recorrente mensal atual |
+| MRR ativo | `MRR_Ativo__c` | Resumo (soma) | soma de `Assinatura__c.MRR__c` com `Status__c = Ativa`; calculado, não se digita |
 | Situação do cliente | `Situacao_do_Cliente__c` | Lista | Ativo, Cancelado |
 
 ### Oportunidade
@@ -48,6 +48,22 @@ Global porque Lead e Conta usam a mesma lista: mudou num lugar, muda nos dois.
 
 `LastStageChangeDate` é preenchida pelo Salesforce e não aceita carga: sem `Entrou_na_Etapa_em__c`, toda oportunidade migrada apareceria com 0 dias na etapa.
 | Alerta de parada enviado em | `Alerta_Parada_Enviado_em__c` | Data | preenchido pelo Flow 3, para não alertar todo dia |
+
+### Objeto customizado: Assinatura (`Assinatura__c`)
+
+Cada produto que a conta assina, com o MRR de cada um. Detalhe da Conta (mestre-detalhe: herda o compartilhamento e some com ela). Número automático `ASS-000001`.
+
+| Rótulo | Nome de API | Tipo | Observação |
+| --- | --- | --- | --- |
+| Conta | `Conta__c` | Mestre-detalhe (Conta) | lista "Assinaturas" na página da conta |
+| Produto | `Produto__c` | Pesquisa (Produto) | Starter, Pro, Enterprise ou complemento |
+| Oportunidade | `Oportunidade__c` | Pesquisa (Oportunidade) | a venda que gerou a assinatura |
+| MRR | `MRR__c` | Moeda (16, 2) | |
+| Início | `Inicio__c` | Data | |
+| Fim | `Fim__c` | Data | vazio enquanto ativa |
+| Status | `Status__c` | Lista | Ativa (padrão), Cancelada: os 2 do gerador |
+
+Por que um objeto e não um campo na conta: a NovaTech vende plataforma e complementos (8 produtos), e uma conta tem várias assinaturas ao mesmo tempo (1.289 para 562 contas no gerador). O MRR digitado na conta, que existia na primeira versão, saiu: um número digitado ao lado de um calculado acaba discordando.
 
 ## 3. Etapas da oportunidade
 
@@ -73,6 +89,8 @@ São as mesmas etapas do gerador (projeto 01), do SQL (09) e do dashboard (10).
 | Oportunidade | `Fechamento_Nao_Pode_Estar_no_Passado` | `NOT(IsClosed) && CloseDate < TODAY() && (ISNEW() \|\| ISCHANGED(CloseDate))` | Oportunidade aberta não pode ter data de fechamento no passado. (no campo Data de fechamento) |
 | Lead | `Email_ou_Telefone_Obrigatorio` | `ISBLANK(Email) && ISBLANK(Phone)` | Informe e-mail ou telefone. |
 | Lead | `Score_Entre_0_e_100` | `NOT(ISBLANK(Score_do_Lead__c)) && (Score_do_Lead__c < 0 \|\| Score_do_Lead__c > 100)` | O score do lead vai de 0 a 100. (no campo Score do lead) |
+| Assinatura | `Fim_Depois_do_Inicio` | `NOT(ISBLANK(Fim__c)) && Fim__c < Inicio__c` | O fim não pode ser antes do início. (no campo Fim) |
+| Assinatura | `Cancelada_Precisa_de_Fim` | `ISPICKVAL(Status__c, "Cancelada") && ISBLANK(Fim__c)` | Informe a data de fim da assinatura cancelada. (no campo Fim) |
 
 A regra da data e a do valor só barram quem **cria** a oportunidade ou **muda** o que elas conferem. A primeira versão barrava qualquer edição de oportunidade já vencida, e o Flow 3 falhou no primeiro teste: as 13 oportunidades paradas da org tinham data vencida (é comum: quem para de mexer também não atualiza a data), e a regra recusou gravar a data do alerta nelas.
 

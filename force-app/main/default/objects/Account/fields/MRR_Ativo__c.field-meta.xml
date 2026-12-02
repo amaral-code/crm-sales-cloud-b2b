@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MRR_Ativo__c</fullName>
+    <description>Soma do MRR das assinaturas ativas da conta. Calculado: não se digita.</description>
+    <inlineHelpText>Soma do MRR das assinaturas ativas da conta.</inlineHelpText>
+    <label>MRR ativo</label>
+    <summarizedField>Assinatura__c.MRR__c</summarizedField>
+    <summaryFilterItems>
+        <field>Assinatura__c.Status__c</field>
+        <operation>equals</operation>
+        <value>Ativa</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Assinatura__c.Conta__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <type>Summary</type>
+</CustomField>

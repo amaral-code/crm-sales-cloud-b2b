@@ -112,8 +112,8 @@
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
-                <behavior>Edit</behavior>
-                <field>MRR__c</field>
+                <behavior>Readonly</behavior>
+                <field>MRR_Ativo__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -350,6 +350,15 @@
             <quickActionName>FeedItem.QuestionPost</quickActionName>
         </quickActionListItems>
     </quickActionList>
+    <relatedLists>
+        <fields>NAME</fields>
+        <fields>Produto__c</fields>
+        <fields>Status__c</fields>
+        <fields>MRR__c</fields>
+        <fields>Inicio__c</fields>
+        <fields>Fim__c</fields>
+        <relatedList>Assinatura__c.Conta__c</relatedList>
+    </relatedLists>
     <relatedLists>
         <fields>FULL_NAME</fields>
         <fields>CONTACT.TITLE</fields>

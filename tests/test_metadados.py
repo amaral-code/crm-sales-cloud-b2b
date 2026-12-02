@@ -17,6 +17,8 @@ NS = {"m": "http://soap.sforce.com/2006/04/metadata"}
 # tipo do manifesto -> como o nome vira caminho em force-app
 CAMINHO = {
     "GlobalValueSet": lambda n: f"globalValueSets/{n}.globalValueSet-meta.xml",
+    "CustomObject": lambda n: f"objects/{n}/{n}.object-meta.xml",
+    "CustomTab": lambda n: f"tabs/{n}.tab-meta.xml",
     "StandardValueSet": lambda n: f"standardValueSets/{n}.standardValueSet-meta.xml",
     "CustomField": lambda n: "objects/{0}/fields/{1}.field-meta.xml".format(*n.split(".")),
     "ValidationRule": lambda n: "objects/{0}/validationRules/{1}.validationRule-meta.xml".format(*n.split(".")),
@@ -164,12 +166,44 @@ def test_data_de_entrada_nao_sobrescreve_a_data_da_migracao():
     assert "NOT(ISCHANGED({!$Record.Entrou_na_Etapa_em__c}))" in formula  # atualização que já traz a data
 
 
+def tipo_do_campo(p):
+    return ET.parse(p).getroot().find("m:type", NS).text
+
+
 def test_conjunto_de_permissoes_cobre_todos_os_campos():
     raiz = ler("permissionsets/NovaTech_Vendas.permissionset-meta.xml")
     liberados = {f.find("m:field", NS).text: f.find("m:editable", NS).text for f in raiz.findall("m:fieldPermissions", NS)}
-    campos = {f"{p.parent.parent.name}.{p.name.split('.')[0]}" for p in FONTE.glob("objects/*/fields/*.field-meta.xml")}
+    arquivos = {f"{p.parent.parent.name}.{p.name.split('.')[0]}": p for p in FONTE.glob("objects/*/fields/*.field-meta.xml")}
+    # mestre-detalhe é sempre obrigatório: o Salesforce não aceita permissão de campo para ele
+    campos = {c for c, p in arquivos.items() if tipo_do_campo(p) != "MasterDetail"}
     assert set(liberados) == campos
-    assert liberados["Opportunity.Dias_na_Etapa_Atual__c"] == "false"  # fórmula não é editável
+    calculados = {c for c, p in arquivos.items() if tipo_do_campo(p) == "Summary"
+                  or ET.parse(p).getroot().find("m:formula", NS) is not None}
+    assert {c for c in calculados if liberados[c] == "true"} == set()  # calculado não se edita
+    objetos = {o.find("m:object", NS).text: o.find("m:allowRead", NS).text for o in raiz.findall("m:objectPermissions", NS)}
+    assert objetos == {"Account": "true", "Assinatura__c": "true"}  # Assinatura depende de ler Conta
+
+
+def test_status_da_assinatura_iguais_aos_do_gerador():
+    valores = ler("objects/Assinatura__c/fields/Status__c.field-meta.xml").findall(".//m:value/m:fullName", NS)
+    assert [v.text for v in valores] == ["Ativa", "Cancelada"]
+
+
+def test_mrr_da_conta_e_a_soma_das_assinaturas_ativas():
+    raiz = ler("objects/Account/fields/MRR_Ativo__c.field-meta.xml")
+    assert raiz.find("m:type", NS).text == "Summary"
+    assert raiz.find("m:summaryOperation", NS).text == "sum"
+    assert raiz.find("m:summarizedField", NS).text == "Assinatura__c.MRR__c"
+    filtro = raiz.find("m:summaryFilterItems", NS)
+    assert (filtro.find("m:field", NS).text, filtro.find("m:value", NS).text) == ("Assinatura__c.Status__c", "Ativa")
+    # o MRR digitado à mão saiu: dois MRR na mesma conta acabariam discordando
+    assert not (FONTE / "objects/Account/fields/MRR__c.field-meta.xml").exists()
+
+
+def test_assinatura_e_detalhe_da_conta():
+    raiz = ler("objects/Assinatura__c/fields/Conta__c.field-meta.xml")
+    assert (raiz.find("m:type", NS).text, raiz.find("m:referenceTo", NS).text) == ("MasterDetail", "Account")
+    assert ler("objects/Assinatura__c/Assinatura__c.object-meta.xml").find("m:sharingModel", NS).text == "ControlledByParent"
 
 
 def test_painel_usa_os_cinco_relatorios():

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Oportunidade__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Venda que gerou a assinatura.</description>
+    <inlineHelpText>Venda que gerou a assinatura.</inlineHelpText>
+    <label>Oportunidade</label>
+    <referenceTo>Opportunity</referenceTo>
+    <relationshipLabel>Assinaturas</relationshipLabel>
+    <relationshipName>Assinaturas</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
