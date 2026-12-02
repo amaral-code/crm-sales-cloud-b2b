@@ -46,3 +46,8 @@ $RECYCLE.BIN/
 **/__pycache__/
 **/.venv/
 **/venv/
+
+# Python e saída do convert do CI
+__pycache__/
+.pytest_cache/
+mdapi/

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  metadados:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - name: Testes dos metadados (sem org)
+        run: pytest -q
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli
+      # converter para o formato do Metadata API é o mesmo passo que o deploy faz antes de
+      # enviar: arquivo mal formado ou peça do manifesto sem arquivo quebra aqui, sem org
+      - name: Converter o manifesto para o formato de deploy
+        run: sf project convert source --manifest manifest/package.xml --output-dir mdapi

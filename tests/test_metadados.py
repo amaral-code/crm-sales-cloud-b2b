@@ -1,0 +1,155 @@
+"""Confere os metadados sem precisar de org: o que o manifesto promete existe, e segue a especificação.
+
+Cada teste pega um erro que o deploy só mostraria tarde (ou nunca): peça fora do manifesto não
+volta no retrieve, etapa com probabilidade trocada distorce a previsão, Flow salvo como rascunho
+não roda.
+"""
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+FONTE = RAIZ / "force-app/main/default"
+NS = {"m": "http://soap.sforce.com/2006/04/metadata"}
+
+# tipo do manifesto -> como o nome vira caminho em force-app
+CAMINHO = {
+    "GlobalValueSet": lambda n: f"globalValueSets/{n}.globalValueSet-meta.xml",
+    "StandardValueSet": lambda n: f"standardValueSets/{n}.standardValueSet-meta.xml",
+    "CustomField": lambda n: "objects/{0}/fields/{1}.field-meta.xml".format(*n.split(".")),
+    "ValidationRule": lambda n: "objects/{0}/validationRules/{1}.validationRule-meta.xml".format(*n.split(".")),
+    "Queue": lambda n: f"queues/{n}.queue-meta.xml",
+    "Layout": lambda n: f"layouts/{n}.layout-meta.xml",
+    "PermissionSet": lambda n: f"permissionsets/{n}.permissionset-meta.xml",
+    "Flow": lambda n: f"flows/{n}.flow-meta.xml",
+    "Report": lambda n: f"reports/{n}.report-meta.xml" if "/" in n else f"reports/{n}.reportFolder-meta.xml",
+    "Dashboard": lambda n: f"dashboards/{n}.dashboard-meta.xml" if "/" in n else f"dashboards/{n}.dashboardFolder-meta.xml",
+}
+
+
+def ler(caminho):
+    return ET.parse(FONTE / caminho).getroot()
+
+
+def manifesto():
+    raiz = ET.parse(RAIZ / "manifest/package.xml").getroot()
+    return [(t.find("m:name", NS).text, m.text) for t in raiz.findall("m:types", NS) for m in t.findall("m:members", NS)]
+
+
+def test_cada_peca_do_manifesto_existe():
+    faltando = [f"{tipo} {nome}" for tipo, nome in manifesto() if not (FONTE / CAMINHO[tipo](nome)).exists()]
+    assert not faltando
+
+
+def test_nenhum_arquivo_fora_do_manifesto():
+    # o que não está no manifesto não volta no retrieve: ficaria velho no Git sem ninguém ver
+    prometidos = {CAMINHO[tipo](nome) for tipo, nome in manifesto()}
+    arquivos = {p.relative_to(FONTE).as_posix() for p in FONTE.rglob("*-meta.xml")}
+    assert arquivos - prometidos == set()
+
+
+def test_todos_os_xml_sao_validos():
+    for p in FONTE.rglob("*-meta.xml"):
+        ET.parse(p)
+
+
+def test_etapas_iguais_as_do_funil_dos_outros_projetos():
+    valores = ler("standardValueSets/OpportunityStage.standardValueSet-meta.xml").findall("m:standardValue", NS)
+    etapas = [(v.find("m:fullName", NS).text, int(v.find("m:probability", NS).text),
+               v.find("m:closed", NS).text, v.find("m:won", NS).text) for v in valores]
+    assert etapas == [
+        ("Qualificação", 10, "false", "false"), ("Descoberta", 25, "false", "false"),
+        ("Proposta", 50, "false", "false"), ("Negociação", 75, "false", "false"),
+        ("Fechada Ganha", 100, "true", "true"), ("Fechada Perdida", 0, "true", "false"),
+    ]
+
+
+def test_origens_do_lead_iguais_as_do_gerador():
+    valores = ler("standardValueSets/LeadSource.standardValueSet-meta.xml").findall("m:standardValue/m:fullName", NS)
+    assert [v.text for v in valores] == ["Google Ads", "LinkedIn Ads", "E-mail", "Webinar", "Evento", "Indicação", "Orgânico"]
+
+
+def campos_existentes():
+    padrao = {"StageName", "Amount", "CloseDate", "IsClosed", "Email", "Phone", "LastStageChangeDate", "CreatedDate"}
+    return padrao | {p.name.split(".")[0] for p in FONTE.glob("objects/*/fields/*.field-meta.xml")}
+
+
+@pytest.mark.parametrize("regra", sorted(FONTE.glob("objects/*/validationRules/*.validationRule-meta.xml")),
+                         ids=lambda p: p.name.split(".")[0])
+def test_regra_ativa_e_so_usa_campos_que_existem(regra):
+    raiz = ET.parse(regra).getroot()
+    assert raiz.find("m:active", NS).text == "true"
+    formula = raiz.find("m:errorConditionFormula", NS).text
+    funcoes = {"ISPICKVAL", "ISBLANK", "TEXT", "CASE", "NOT", "TODAY", "ISNEW", "ISCHANGED"}
+    usados = set(re.findall(r"\b([A-Za-z_]+)\b(?=\s*[,)=<>&|]|\s*$)", re.sub(r'"[^"]*"', "", formula))) - funcoes
+    assert usados <= campos_existentes(), usados - campos_existentes()
+
+
+def test_regra_de_valor_cobre_as_etapas_depois_da_proposta():
+    formula = ler("objects/Opportunity/validationRules/Valor_Obrigatorio_na_Proposta.validationRule-meta.xml") \
+        .find("m:errorConditionFormula", NS).text
+    for etapa in ["Proposta", "Negociação", "Fechada Ganha"]:
+        assert f'"{etapa}"' in formula
+    assert '"Fechada Perdida"' not in formula  # perda sem valor é aceitável
+
+
+def test_regra_da_data_nao_trava_oportunidade_ja_vencida():
+    # sem ISNEW/ISCHANGED, a oportunidade parada (quase sempre com data vencida) não aceita edição
+    # nenhuma, nem a do Flow 3: foi o que derrubou a primeira rodada dele na org
+    formula = ler("objects/Opportunity/validationRules/Fechamento_Nao_Pode_Estar_no_Passado.validationRule-meta.xml")         .find("m:errorConditionFormula", NS).text
+    assert "ISNEW()" in formula and "ISCHANGED(CloseDate)" in formula
+
+
+@pytest.mark.parametrize("nome", ["Distribuicao_de_Leads", "Follow_up_da_Proposta", "Alerta_de_Oportunidade_Parada"])
+def test_flow_ativo(nome):
+    assert ler(f"flows/{nome}.flow-meta.xml").find("m:status", NS).text == "Active"
+
+
+def test_distribuicao_manda_empresa_grande_para_enterprise():
+    expr = ler("flows/Distribuicao_de_Leads.flow-meta.xml").find("m:formulas/m:expression", NS).text
+    assert '"201-1000"' in expr and '"1000+"' in expr
+    assert expr.index('"Vendas_Enterprise"') < expr.index('"Vendas_PME"')  # PME é o "senão"
+    filas = {p.name.split(".")[0] for p in FONTE.glob("queues/*.queue-meta.xml")}
+    assert {"Vendas_Enterprise", "Vendas_PME"} <= filas
+
+
+def test_follow_up_so_dispara_quando_a_etapa_muda_para_proposta():
+    start = ler("flows/Follow_up_da_Proposta.flow-meta.xml").find("m:start", NS)
+    assert start.find("m:doesRequireRecordChangedToMeetCriteria", NS).text == "true"  # sem isso, toda edição criaria tarefa
+    assert start.find("m:filters/m:value/m:stringValue", NS).text == "Proposta"
+
+
+def test_alerta_roda_todo_dia_as_8h_e_nao_repete_na_semana():
+    raiz = ler("flows/Alerta_de_Oportunidade_Parada.flow-meta.xml")
+    agenda = raiz.find("m:start/m:schedule", NS)
+    assert agenda.find("m:frequency", NS).text == "Daily"
+    assert agenda.find("m:startTime", NS).text.startswith("08:00")
+    formulas = {f.find("m:name", NS).text: f.find("m:expression", NS).text for f in raiz.findall("m:formulas", NS)}
+    assert formulas["SeteDiasAtras"] == "TODAY() - 7"
+    atualiza = raiz.find("m:recordUpdates/m:inputAssignments", NS)
+    assert atualiza.find("m:field", NS).text == "Alerta_Parada_Enviado_em__c"
+
+
+def test_conjunto_de_permissoes_cobre_todos_os_campos():
+    raiz = ler("permissionsets/NovaTech_Vendas.permissionset-meta.xml")
+    liberados = {f.find("m:field", NS).text: f.find("m:editable", NS).text for f in raiz.findall("m:fieldPermissions", NS)}
+    campos = {f"{p.parent.parent.name}.{p.name.split('.')[0]}" for p in FONTE.glob("objects/*/fields/*.field-meta.xml")}
+    assert set(liberados) == campos
+    assert liberados["Opportunity.Dias_na_Etapa_Atual__c"] == "false"  # fórmula não é editável
+
+
+def test_painel_usa_os_cinco_relatorios():
+    usados = {r.text for r in ler("dashboards/NovaTech_Vendas/Painel_do_gerente_comercial.dashboard-meta.xml")
+              .iter("{http://soap.sforce.com/2006/04/metadata}report")}
+    relatorios = {f"NovaTech_Vendas/{p.name.split('.')[0]}" for p in FONTE.glob("reports/NovaTech_Vendas/*.report-meta.xml")}
+    assert usados == relatorios and len(relatorios) == 5
+
+
+def test_nenhum_email_ou_usuario_no_repositorio():
+    # painel com usuário fixo e fila com membro gravariam o e-mail de quem configurou
+    for p in FONTE.rglob("*-meta.xml"):
+        texto = p.read_text(encoding="utf-8")
+        assert not re.search(r"[\w.+-]+@[\w-]+\.(com|br|org|net)\b", texto), p.name
+        assert "<runningUser>" not in texto and "<queueMembers>" not in texto
