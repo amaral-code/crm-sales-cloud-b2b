@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Dias_na_Etapa_Atual__c</fullName>
-    <description>Dias desde a última mudança de etapa; sem mudança, desde a criação.</description>
+    <description>Dias desde a entrada na etapa atual: usa Entrou na etapa em; sem ele, a última mudança de etapa; sem mudança, a criação.</description>
     <externalId>false</externalId>
-    <formula>TODAY() - DATEVALUE(BLANKVALUE(LastStageChangeDate, CreatedDate))</formula>
+    <formula>TODAY() - BLANKVALUE(Entrou_na_Etapa_em__c, DATEVALUE(BLANKVALUE(LastStageChangeDate, CreatedDate)))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <inlineHelpText>Dias desde a última mudança de etapa; sem mudança, desde a criação.</inlineHelpText>
     <label>Dias na etapa atual</label>

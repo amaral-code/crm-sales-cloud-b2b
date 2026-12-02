@@ -26,6 +26,7 @@
         <members>Opportunity.Motivo_da_Perda__c</members>
         <members>Opportunity.Dias_na_Etapa_Atual__c</members>
         <members>Opportunity.Alerta_Parada_Enviado_em__c</members>
+        <members>Opportunity.Entrou_na_Etapa_em__c</members>
         <name>CustomField</name>
     </types>
     <types>
@@ -54,6 +55,7 @@
         <members>Distribuicao_de_Leads</members>
         <members>Follow_up_da_Proposta</members>
         <members>Alerta_de_Oportunidade_Parada</members>
+        <members>Data_de_Entrada_na_Etapa</members>
         <name>Flow</name>
     </types>
     <!-- relatório e painel não aceitam curinga: a pasta e cada peça entram pelo nome -->

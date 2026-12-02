@@ -124,6 +124,10 @@
                 <behavior>Edit</behavior>
                 <field>Alerta_Parada_Enviado_em__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Entrou_na_Etapa_em__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
     </layoutSections>

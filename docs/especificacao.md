@@ -43,7 +43,10 @@ Global porque Lead e Conta usam a mesma lista: mudou num lugar, muda nos dois.
 | Fase (padrão) | `StageName` | Lista | ver seção 3 |
 | Tipo (padrão) | `Type` | Lista | valores: Novo negócio, Expansão |
 | Motivo da perda | `Motivo_da_Perda__c` | Lista | Preço, Concorrente, Sem orçamento, Sem resposta, Falta de funcionalidade |
-| Dias na etapa atual | `Dias_na_Etapa_Atual__c` | Fórmula (Número, 0 casas) | `TODAY() - DATEVALUE(BLANKVALUE(LastStageChangeDate, CreatedDate))` |
+| Entrou na etapa em | `Entrou_na_Etapa_em__c` | Data | preenchido pelo Flow 4; a migração grava a data do histórico |
+| Dias na etapa atual | `Dias_na_Etapa_Atual__c` | Fórmula (Número, 0 casas) | `TODAY() - BLANKVALUE(Entrou_na_Etapa_em__c, DATEVALUE(BLANKVALUE(LastStageChangeDate, CreatedDate)))` |
+
+`LastStageChangeDate` é preenchida pelo Salesforce e não aceita carga: sem `Entrou_na_Etapa_em__c`, toda oportunidade migrada apareceria com 0 dias na etapa.
 | Alerta de parada enviado em | `Alerta_Parada_Enviado_em__c` | Data | preenchido pelo Flow 3, para não alertar todo dia |
 
 ## 3. Etapas da oportunidade
@@ -104,6 +107,14 @@ A regra da data só barra quem **cria** a oportunidade ou **muda** a data para o
 - **Decisão:** só segue se `Alerta_Parada_Enviado_em__c` estiver vazio ou for de 7 dias atrás ou antes (o filtro de entrada não aceita data relativa a hoje, por isso fica na decisão)
 - **Lógica:** para cada uma, cria uma Tarefa para o proprietário, assunto "Oportunidade parada há mais de 30 dias na mesma etapa", e grava a data de hoje em `Alerta_Parada_Enviado_em__c`.
 - **Por quê:** oportunidade parada esfria; o campo de data evita uma tarefa repetida por dia.
+
+### Flow 4: Data de entrada na etapa
+
+- **Nome de API:** `Data_de_Entrada_na_Etapa`
+- **Tipo:** acionado por registro, Oportunidade, criada ou atualizada, **antes de salvar** (rápido, sem DML extra)
+- **Condição de entrada:** criação sem `Entrou_na_Etapa_em__c`, ou mudança de `StageName` sem mudança de `Entrou_na_Etapa_em__c`
+- **Lógica:** grava a data de hoje em `Entrou_na_Etapa_em__c`.
+- **Por quê:** é o que alimenta Dias na etapa atual; a condição deixa a migração gravar a data do histórico sem ser sobrescrita.
 
 ## 7. Relatórios e painel
 

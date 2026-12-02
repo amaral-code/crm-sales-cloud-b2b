@@ -111,7 +111,8 @@ def test_regra_da_data_nao_trava_oportunidade_ja_vencida():
     assert "ISNEW()" in formula and "ISCHANGED(CloseDate)" in formula
 
 
-@pytest.mark.parametrize("nome", ["Distribuicao_de_Leads", "Follow_up_da_Proposta", "Alerta_de_Oportunidade_Parada"])
+@pytest.mark.parametrize("nome", ["Distribuicao_de_Leads", "Follow_up_da_Proposta", "Alerta_de_Oportunidade_Parada",
+                                  "Data_de_Entrada_na_Etapa"])
 def test_flow_ativo(nome):
     assert ler(f"flows/{nome}.flow-meta.xml").find("m:status", NS).text == "Active"
 
@@ -139,6 +140,21 @@ def test_alerta_roda_todo_dia_as_8h_e_nao_repete_na_semana():
     assert formulas["SeteDiasAtras"] == "TODAY() - 7"
     atualiza = raiz.find("m:recordUpdates/m:inputAssignments", NS)
     assert atualiza.find("m:field", NS).text == "Alerta_Parada_Enviado_em__c"
+
+
+def test_dias_na_etapa_usa_a_data_que_a_migracao_consegue_gravar():
+    # LastStageChangeDate é do sistema e não aceita carga: sem o campo próprio, toda
+    # oportunidade migrada apareceria com 0 dias na etapa
+    formula = ler("objects/Opportunity/fields/Dias_na_Etapa_Atual__c.field-meta.xml").find("m:formula", NS).text
+    assert formula.index("Entrou_na_Etapa_em__c") < formula.index("LastStageChangeDate")
+
+
+def test_data_de_entrada_nao_sobrescreve_a_data_da_migracao():
+    start = ler("flows/Data_de_Entrada_na_Etapa.flow-meta.xml").find("m:start", NS)
+    assert start.find("m:triggerType", NS).text == "RecordBeforeSave"
+    formula = start.find("m:filterFormula", NS).text
+    assert "ISBLANK({!$Record.Entrou_na_Etapa_em__c})" in formula  # criação com data vinda da carga
+    assert "NOT(ISCHANGED({!$Record.Entrou_na_Etapa_em__c}))" in formula  # atualização que já traz a data
 
 
 def test_conjunto_de_permissoes_cobre_todos_os_campos():
