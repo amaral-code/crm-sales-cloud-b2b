@@ -1,0 +1,54 @@
+name: Deploy na org
+
+# CD do Salesforce. Todo push na main que mexe em metadado faz um deploy de teste na org
+# (--dry-run: compila e confere tudo, sem gravar nada). Implantar de verdade é manual:
+# Actions > Deploy na org > Run workflow > implantar.
+# A credencial é o segredo SF_AUTH_URL; sem ele o job avisa e não falha.
+on:
+  push:
+    branches: [main]
+    paths: ["force-app/**", "manifest/**"]
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "validar não muda a org; implantar grava os metadados"
+        type: choice
+        options: [validar, implantar]
+        default: validar
+
+# um deploy por vez na mesma org: dois ao mesmo tempo disputam o bloqueio de metadados
+concurrency:
+  group: org-novatech
+  cancel-in-progress: false
+
+jobs:
+  org:
+    runs-on: ubuntu-latest
+    env:
+      SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+      MODO: ${{ inputs.modo || 'validar' }}
+    steps:
+      - name: Sem credencial, sem deploy
+        if: env.SF_AUTH_URL == ''
+        run: echo "::notice::Segredo SF_AUTH_URL não configurado; deploy pulado (README, seção Deploy)."
+      - uses: actions/checkout@v4
+        if: env.SF_AUTH_URL != ''
+      - uses: actions/setup-node@v4
+        if: env.SF_AUTH_URL != ''
+        with:
+          node-version: "22"
+      - if: env.SF_AUTH_URL != ''
+        run: npm install --global @salesforce/cli
+      - name: Entrar na org
+        if: env.SF_AUTH_URL != ''
+        # o arquivo some logo depois: a URL dá acesso à org e não pode ficar no disco do runner
+        run: |
+          printf '%s' "$SF_AUTH_URL" > auth.txt
+          sf org login sfdx-url --sfdx-url-file auth.txt --alias novatech
+          rm -f auth.txt
+      - name: Validar (deploy de teste, não grava)
+        if: env.SF_AUTH_URL != '' && env.MODO == 'validar'
+        run: sf project deploy start --dry-run --manifest manifest/package.xml --target-org novatech --test-level NoTestRun --wait 30
+      - name: Implantar
+        if: env.SF_AUTH_URL != '' && env.MODO == 'implantar'
+        run: sf project deploy start --manifest manifest/package.xml --target-org novatech --test-level NoTestRun --wait 30
