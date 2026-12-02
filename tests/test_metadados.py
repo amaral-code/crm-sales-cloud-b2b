@@ -19,6 +19,7 @@ CAMINHO = {
     "GlobalValueSet": lambda n: f"globalValueSets/{n}.globalValueSet-meta.xml",
     "CustomObject": lambda n: f"objects/{n}/{n}.object-meta.xml",
     "CustomTab": lambda n: f"tabs/{n}.tab-meta.xml",
+    "CustomPermission": lambda n: f"customPermissions/{n}.customPermission-meta.xml",
     "StandardValueSet": lambda n: f"standardValueSets/{n}.standardValueSet-meta.xml",
     "CustomField": lambda n: "objects/{0}/fields/{1}.field-meta.xml".format(*n.split(".")),
     "ValidationRule": lambda n: "objects/{0}/validationRules/{1}.validationRule-meta.xml".format(*n.split(".")),
@@ -93,7 +94,7 @@ def test_regra_ativa_e_so_usa_campos_que_existem(regra):
     raiz = ET.parse(regra).getroot()
     assert raiz.find("m:active", NS).text == "true"
     formula = raiz.find("m:errorConditionFormula", NS).text
-    funcoes = {"ISPICKVAL", "ISBLANK", "TEXT", "CASE", "NOT", "TODAY", "ISNEW", "ISCHANGED"}
+    funcoes = {"ISPICKVAL", "ISBLANK", "TEXT", "CASE", "NOT", "TODAY", "ISNEW", "ISCHANGED", "Modo_Migracao"}
     usados = set(re.findall(r"\b([A-Za-z_]+)\b(?=\s*[,)=<>&|]|\s*$)", re.sub(r'"[^"]*"', "", formula))) - funcoes
     assert usados <= campos_existentes(), usados - campos_existentes()
 
@@ -135,9 +136,36 @@ def test_distribuicao_manda_empresa_grande_para_enterprise():
 
 
 def test_follow_up_so_dispara_quando_a_etapa_muda_para_proposta():
-    start = ler("flows/Follow_up_da_Proposta.flow-meta.xml").find("m:start", NS)
-    assert start.find("m:doesRequireRecordChangedToMeetCriteria", NS).text == "true"  # sem isso, toda edição criaria tarefa
-    assert start.find("m:filters/m:value/m:stringValue", NS).text == "Proposta"
+    formula = ler("flows/Follow_up_da_Proposta.flow-meta.xml").find("m:start/m:filterFormula", NS).text
+    assert 'ISPICKVAL({!$Record.StageName}, "Proposta")' in formula
+    assert "ISCHANGED({!$Record.StageName})" in formula  # sem isso, toda edição criaria tarefa
+
+
+@pytest.mark.parametrize("regra", sorted(FONTE.glob("objects/*/validationRules/*.validationRule-meta.xml")),
+                         ids=lambda p: p.name.split(".")[0])
+def test_regra_respeita_o_modo_migracao(regra):
+    formula = ET.parse(regra).getroot().find("m:errorConditionFormula", NS).text
+    assert formula.startswith("NOT($Permission.Modo_Migracao) && (")
+
+
+@pytest.mark.parametrize("nome", ["Distribuicao_de_Leads", "Follow_up_da_Proposta"])
+def test_carga_nao_troca_dono_nem_cria_tarefa(nome):
+    formula = ler(f"flows/{nome}.flow-meta.xml").find("m:start/m:filterFormula", NS).text
+    assert "NOT({!$Permission.Modo_Migracao})" in formula
+
+
+def test_modo_migracao_so_num_conjunto_proprio():
+    # se estivesse no conjunto de vendas, todo vendedor pularia as regras
+    assert ler("permissionsets/NovaTech_Vendas.permissionset-meta.xml").find("m:customPermissions", NS) is None
+    dado = ler("permissionsets/NovaTech_Migracao.permissionset-meta.xml").find("m:customPermissions", NS)
+    assert (dado.find("m:name", NS).text, dado.find("m:enabled", NS).text) == ("Modo_Migracao", "true")
+
+
+@pytest.mark.parametrize("obj", ["Lead", "Account", "Contact", "Opportunity", "Assinatura__c"])
+def test_id_externo_para_o_upsert_da_migracao(obj):
+    raiz = ler(f"objects/{obj}/fields/ID_NovaTech__c.field-meta.xml")
+    assert raiz.find("m:externalId", NS).text == "true"
+    assert raiz.find("m:unique", NS).text == "true"  # sem unicidade, duas linhas com o mesmo id duplicariam
 
 
 def test_alerta_roda_todo_dia_as_8h_e_nao_repete_na_semana():

@@ -118,6 +118,10 @@
                 <behavior>Readonly</behavior>
                 <field>Dias_na_Etapa_Atual__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>ID_NovaTech__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

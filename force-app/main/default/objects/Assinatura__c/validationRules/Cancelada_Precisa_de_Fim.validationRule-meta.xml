@@ -3,7 +3,7 @@
     <fullName>Cancelada_Precisa_de_Fim</fullName>
     <active>true</active>
     <description>Sem a data de fim, a análise de churn não sabe quando a receita parou.</description>
-    <errorConditionFormula>ISPICKVAL(Status__c, &quot;Cancelada&quot;) &amp;&amp; ISBLANK(Fim__c)</errorConditionFormula>
+    <errorConditionFormula>NOT($Permission.Modo_Migracao) &amp;&amp; (ISPICKVAL(Status__c, &quot;Cancelada&quot;) &amp;&amp; ISBLANK(Fim__c))</errorConditionFormula>
     <errorDisplayField>Fim__c</errorDisplayField>
     <errorMessage>Informe a data de fim da assinatura cancelada.</errorMessage>
 </ValidationRule>

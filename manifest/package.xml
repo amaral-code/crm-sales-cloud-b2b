@@ -21,6 +21,15 @@
         <name>CustomTab</name>
     </types>
     <types>
+        <members>Modo_Migracao</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
+        <members>Lead.ID_NovaTech__c</members>
+        <members>Account.ID_NovaTech__c</members>
+        <members>Contact.ID_NovaTech__c</members>
+        <members>Opportunity.ID_NovaTech__c</members>
+        <members>Assinatura__c.ID_NovaTech__c</members>
         <members>Lead.Porte_da_Empresa__c</members>
         <members>Lead.Visitas_ao_Site__c</members>
         <members>Lead.Emails_Abertos__c</members>
@@ -68,6 +77,7 @@
     </types>
     <types>
         <members>NovaTech_Vendas</members>
+        <members>NovaTech_Migracao</members>
         <name>PermissionSet</name>
     </types>
     <types>

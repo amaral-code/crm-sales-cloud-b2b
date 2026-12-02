@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Modo_Migracao</name>
+    </customPermissions>
+    <description>Atribua só durante a carga de dados e retire no fim. Dá a permissão Modo migração.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>NovaTech Migração</label>
+</PermissionSet>

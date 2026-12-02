@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Quem tem pula as regras de validação e os Flows de distribuição e follow-up. Só para a carga de dados: registro histórico não passa por regra do dia a dia, e a carga não pode criar tarefa nem trocar dono.</description>
+    <isLicensed>false</isLicensed>
+    <label>Modo migração</label>
+</CustomPermission>

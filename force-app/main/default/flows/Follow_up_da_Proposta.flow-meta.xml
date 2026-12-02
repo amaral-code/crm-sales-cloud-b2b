@@ -80,15 +80,7 @@
         <connector>
             <targetReference>Criar_a_Tarefa</targetReference>
         </connector>
-        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>StageName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Proposta</stringValue>
-            </value>
-        </filters>
+        <filterFormula>AND(ISPICKVAL({!$Record.StageName}, &quot;Proposta&quot;), OR(ISNEW(), ISCHANGED({!$Record.StageName})), NOT({!$Permission.Modo_Migracao}))</filterFormula>
         <object>Opportunity</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>

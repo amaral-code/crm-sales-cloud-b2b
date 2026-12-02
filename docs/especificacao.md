@@ -149,7 +149,17 @@ Pasta de relatórios **NovaTech Vendas** (`NovaTech_Vendas`).
 
 Painel **Painel do gerente comercial**, na mesma pasta, com um componente por relatório: funil, barras por vendedor, coluna por mês, rosca por origem e tabela das paradas.
 
-## 8. Como cada peça vai para a org e volta para o Git
+## 8. Preparação para a migração (projeto 03)
+
+| Peça | O que faz |
+| --- | --- |
+| `ID_NovaTech__c` em Lead, Conta, Contato, Oportunidade e Assinatura | Texto(20), **id externo e único**: o id do gerador (`LEA-000001`, `OPP-000001`...). É a chave do upsert: carregar de novo atualiza em vez de duplicar, e a oportunidade se liga à conta pelo id da origem |
+| Permissão customizada `Modo_Migracao` | as 7 regras começam com `NOT($Permission.Modo_Migracao) &&`; os Flows 1 e 2 também a respeitam (a carga não troca dono nem cria tarefa) |
+| Conjunto de permissões `NovaTech_Migracao` | dá só a `Modo_Migracao`. **Atribuir durante a carga e retirar no fim**; nunca no conjunto de vendas |
+
+O Flow 4 continua rodando na carga: ele não sobrescreve `Entrou_na_Etapa_em__c` quando a linha já traz a data. O Flow 3 (agendado) não roda com o usuário da carga.
+
+## 9. Como cada peça vai para a org e volta para o Git
 
 ```bash
 sf project deploy start --manifest manifest/package.xml --test-level NoTestRun   # Git -> org

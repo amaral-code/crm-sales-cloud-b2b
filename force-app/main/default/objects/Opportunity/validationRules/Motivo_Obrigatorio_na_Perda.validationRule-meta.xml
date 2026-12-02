@@ -3,7 +3,7 @@
     <fullName>Motivo_Obrigatorio_na_Perda</fullName>
     <active>true</active>
     <description>Toda perda precisa de motivo, para a análise de perdas por etapa.</description>
-    <errorConditionFormula>ISPICKVAL(StageName, &quot;Fechada Perdida&quot;) &amp;&amp; ISBLANK(TEXT(Motivo_da_Perda__c))</errorConditionFormula>
+    <errorConditionFormula>NOT($Permission.Modo_Migracao) &amp;&amp; (ISPICKVAL(StageName, &quot;Fechada Perdida&quot;) &amp;&amp; ISBLANK(TEXT(Motivo_da_Perda__c)))</errorConditionFormula>
     <errorDisplayField>Motivo_da_Perda__c</errorDisplayField>
     <errorMessage>Informe o motivo da perda.</errorMessage>
 </ValidationRule>

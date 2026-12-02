@@ -109,6 +109,10 @@
                 <behavior>Edit</behavior>
                 <field>Plano__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>ID_NovaTech__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>

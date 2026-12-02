@@ -3,7 +3,7 @@
     <fullName>Fim_Depois_do_Inicio</fullName>
     <active>true</active>
     <description>Assinatura não termina antes de começar.</description>
-    <errorConditionFormula>NOT(ISBLANK(Fim__c)) &amp;&amp; Fim__c &lt; Inicio__c</errorConditionFormula>
+    <errorConditionFormula>NOT($Permission.Modo_Migracao) &amp;&amp; (NOT(ISBLANK(Fim__c)) &amp;&amp; Fim__c &lt; Inicio__c)</errorConditionFormula>
     <errorDisplayField>Fim__c</errorDisplayField>
     <errorMessage>O fim não pode ser antes do início.</errorMessage>
 </ValidationRule>

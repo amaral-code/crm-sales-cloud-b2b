@@ -78,6 +78,7 @@
         <connector>
             <targetReference>Buscar_a_Fila</targetReference>
         </connector>
+        <filterFormula>NOT({!$Permission.Modo_Migracao})</filterFormula>
         <object>Lead</object>
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>

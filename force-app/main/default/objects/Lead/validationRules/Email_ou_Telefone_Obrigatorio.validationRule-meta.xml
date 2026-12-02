@@ -3,6 +3,6 @@
     <fullName>Email_ou_Telefone_Obrigatorio</fullName>
     <active>true</active>
     <description>Lead sem e-mail nem telefone não tem como ser contatado.</description>
-    <errorConditionFormula>ISBLANK(Email) &amp;&amp; ISBLANK(Phone)</errorConditionFormula>
+    <errorConditionFormula>NOT($Permission.Modo_Migracao) &amp;&amp; (ISBLANK(Email) &amp;&amp; ISBLANK(Phone))</errorConditionFormula>
     <errorMessage>Informe e-mail ou telefone.</errorMessage>
 </ValidationRule>

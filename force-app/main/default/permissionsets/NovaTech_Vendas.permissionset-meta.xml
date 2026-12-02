@@ -2,6 +2,11 @@
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Acesso aos campos do CRM da NovaTech. Atribua a quem vende.</description>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.ID_NovaTech__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Account.MRR_Ativo__c</field>
         <readable>true</readable>
@@ -24,6 +29,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Assinatura__c.Fim__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Assinatura__c.ID_NovaTech__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -53,7 +63,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Contact.ID_NovaTech__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Lead.Emails_Abertos__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.ID_NovaTech__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -94,6 +114,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.Entrou_na_Etapa_em__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.ID_NovaTech__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
