@@ -25,7 +25,7 @@ Global porque Lead e Conta usam a mesma lista: mudou num lugar, muda nos dois.
 | E-mails abertos | `Emails_Abertos__c` | Número (4, 0) | |
 | Participou de webinar | `Participou_de_Webinar__c` | Caixa de seleção | |
 | Pediu demonstração | `Pediu_Demonstracao__c` | Caixa de seleção | |
-| Score do lead | `Score_do_Lead__c` | Número (3, 0) | preenchido pelo modelo do projeto 14 |
+| Score do lead | `Score_do_Lead__c` | Número (3, 0) | preenchido pelo modelo do projeto 14; vendas só lê |
 
 ### Conta
 

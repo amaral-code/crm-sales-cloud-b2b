@@ -228,6 +228,14 @@ def test_mrr_da_conta_e_a_soma_das_assinaturas_ativas():
     assert not (FONTE / "objects/Account/fields/MRR__c.field-meta.xml").exists()
 
 
+def test_vendedor_nao_edita_o_score():
+    # o score vem do modelo do projeto 14: quem grava é só o conjunto de carga de lá
+    campos = {f.find("m:field", NS).text: f for f in ler("permissionsets/NovaTech_Vendas.permissionset-meta.xml")
+              .findall("m:fieldPermissions", NS)}
+    score = campos["Lead.Score_do_Lead__c"]
+    assert (score.find("m:readable", NS).text, score.find("m:editable", NS).text) == ("true", "false")
+
+
 def test_assinatura_e_detalhe_da_conta():
     raiz = ler("objects/Assinatura__c/fields/Conta__c.field-meta.xml")
     assert (raiz.find("m:type", NS).text, raiz.find("m:referenceTo", NS).text) == ("MasterDetail", "Account")
