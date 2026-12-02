@@ -1,5 +1,7 @@
 # CRM de vendas B2B no Salesforce · NovaTech
 
+[![CI](https://github.com/amaral-code/crm-sales-cloud-b2b/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/crm-sales-cloud-b2b/actions/workflows/ci.yml) [![Release](https://github.com/amaral-code/crm-sales-cloud-b2b/actions/workflows/release.yml/badge.svg)](https://github.com/amaral-code/crm-sales-cloud-b2b/actions/workflows/release.yml) [![Versão](https://img.shields.io/github/v/release/amaral-code/crm-sales-cloud-b2b)](https://github.com/amaral-code/crm-sales-cloud-b2b/releases)
+
 [English below](#english)
 
 CRM de vendas da NovaTech montado no Salesforce Sales Cloud, **todo em código**: objeto e campos customizados, etapas, regras, filas, automações, relatórios e painel estão em `force-app/` e sobem para a org com um comando. É o projeto 02 de uma série sobre a mesma empresa fictícia; usa as etapas do [gerador de dados](https://github.com/amaral-code/novatech-data-generator), do [SQL](https://github.com/amaral-code/sql-revops-analytics) e do [dashboard no Tableau](https://github.com/amaral-code/tableau-sales-funnel).
@@ -58,6 +60,25 @@ sf org assign permset --name NovaTech_Vendas --target-org novatech
 Campo criado por metadado nasce invisível: o conjunto de permissões `NovaTech_Vendas` libera os campos e o objeto Assinatura (os calculados, só leitura). O `NovaTech_Migracao` é só para a carga: atribua antes e retire depois. As filas sobem sem membros; adicione o time em Setup → Filas.
 
 Testes locais: `pip install pytest && pytest -q`.
+
+## CI/CD
+
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| CI (`ci.yml`) | push e pull request | lint com ruff; testes dos metadados e conversão do manifesto para o formato de deploy |
+| Release (`release.yml`) | tag `v*` | roda os testes de novo, gera o pacote de metadados pronto para implantar e publica a release sozinho |
+| Deploy (`deploy.yml`) | push na main que mexe em metadado; manual | deploy de teste na org (`--dry-run`, não grava); o manual com `implantar` grava |
+| Dependabot | todo mês | pull request para atualizar actions e dependências; o CI decide se entra |
+
+Nova versão: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+O deploy entra na org pelo segredo `SF_AUTH_URL` do repositório. Para criar, com a org já conectada na Salesforce CLI (a URL vai direto da CLI para o GitHub, sem aparecer na tela):
+
+```bash
+sf org display --target-org novatech --verbose --json | python -c "import json,sys; print(json.load(sys.stdin)['result']['sfdxAuthUrl'], end='')" | gh secret set SF_AUTH_URL -R amaral-code/crm-sales-cloud-b2b
+```
+
+Sem o segredo, o workflow avisa e não falha.
 
 ## Estrutura
 

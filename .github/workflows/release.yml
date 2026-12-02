@@ -1,0 +1,39 @@
+name: Release
+
+# CD: cada tag vX.Y.Z roda os testes de novo, gera os entregáveis e publica a release sozinha.
+# Entregável: o pacote de metadados do CRM pronto para implantar numa org.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install pytest
+      - run: pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --global @salesforce/cli
+      # o pacote de metadados que qualquer org recebe com sf project deploy start --metadata-dir
+      - run: sf project convert source --manifest manifest/package.xml --output-dir mdapi
+      - run: cd mdapi && zip -qr ../pacote-crm-vendas.zip .
+      # cria a release da tag com as notas dos commits; se ela já existe, só troca os arquivos
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" pacote-crm-vendas.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" pacote-crm-vendas.zip --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
