@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Score_Entre_0_e_100</fullName>
+    <active>true</active>
+    <description>O score é uma chance de conversão em porcentagem (projeto 14): fora de 0 a 100 é erro de carga.</description>
+    <errorConditionFormula>NOT(ISBLANK(Score_do_Lead__c)) &amp;&amp; (Score_do_Lead__c &lt; 0 || Score_do_Lead__c &gt; 100)</errorConditionFormula>
+    <errorDisplayField>Score_do_Lead__c</errorDisplayField>
+    <errorMessage>O score do lead vai de 0 a 100.</errorMessage>
+</ValidationRule>

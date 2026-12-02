@@ -69,11 +69,12 @@ São as mesmas etapas do gerador (projeto 01), do SQL (09) e do dashboard (10).
 | Objeto | Nome de API | Fórmula de erro | Mensagem |
 | --- | --- | --- | --- |
 | Oportunidade | `Motivo_Obrigatorio_na_Perda` | `ISPICKVAL(StageName, "Fechada Perdida") && ISBLANK(TEXT(Motivo_da_Perda__c))` | Informe o motivo da perda. (no campo Motivo da perda) |
-| Oportunidade | `Valor_Obrigatorio_na_Proposta` | `CASE(StageName, "Proposta", 1, "Negociação", 1, "Fechada Ganha", 1, 0) = 1 && (ISBLANK(Amount) || Amount <= 0)` | Informe o valor a partir da etapa Proposta. (no campo Valor) |
+| Oportunidade | `Valor_Obrigatorio_na_Proposta` | `CASE(StageName, "Proposta", 1, "Negociação", 1, "Fechada Ganha", 1, 0) = 1 && (ISBLANK(Amount) \|\| Amount <= 0) && (ISNEW() \|\| ISCHANGED(StageName) \|\| ISCHANGED(Amount))` | Informe o valor a partir da etapa Proposta. (no campo Valor) |
 | Oportunidade | `Fechamento_Nao_Pode_Estar_no_Passado` | `NOT(IsClosed) && CloseDate < TODAY() && (ISNEW() \|\| ISCHANGED(CloseDate))` | Oportunidade aberta não pode ter data de fechamento no passado. (no campo Data de fechamento) |
 | Lead | `Email_ou_Telefone_Obrigatorio` | `ISBLANK(Email) && ISBLANK(Phone)` | Informe e-mail ou telefone. |
+| Lead | `Score_Entre_0_e_100` | `NOT(ISBLANK(Score_do_Lead__c)) && (Score_do_Lead__c < 0 \|\| Score_do_Lead__c > 100)` | O score do lead vai de 0 a 100. (no campo Score do lead) |
 
-A regra da data só barra quem **cria** a oportunidade ou **muda** a data para o passado. A primeira versão barrava qualquer edição de oportunidade já vencida, e o Flow 3 falhou no primeiro teste: as 13 oportunidades paradas da org tinham data vencida (é comum: quem para de mexer também não atualiza a data), e a regra recusou gravar a data do alerta nelas.
+A regra da data e a do valor só barram quem **cria** a oportunidade ou **muda** o que elas conferem. A primeira versão barrava qualquer edição de oportunidade já vencida, e o Flow 3 falhou no primeiro teste: as 13 oportunidades paradas da org tinham data vencida (é comum: quem para de mexer também não atualiza a data), e a regra recusou gravar a data do alerta nelas.
 
 ## 5. Filas
 

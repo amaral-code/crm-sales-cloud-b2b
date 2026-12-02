@@ -34,6 +34,7 @@
         <members>Opportunity.Valor_Obrigatorio_na_Proposta</members>
         <members>Opportunity.Fechamento_Nao_Pode_Estar_no_Passado</members>
         <members>Lead.Email_ou_Telefone_Obrigatorio</members>
+        <members>Lead.Score_Entre_0_e_100</members>
         <name>ValidationRule</name>
     </types>
     <types>

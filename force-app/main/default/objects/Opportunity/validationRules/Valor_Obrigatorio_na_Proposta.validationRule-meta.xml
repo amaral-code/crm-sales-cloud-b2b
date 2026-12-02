@@ -2,8 +2,8 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Valor_Obrigatorio_na_Proposta</fullName>
     <active>true</active>
-    <description>A partir da Proposta, a oportunidade entra no pipeline e precisa de valor.</description>
-    <errorConditionFormula>CASE(StageName, &quot;Proposta&quot;, 1, &quot;Negociação&quot;, 1, &quot;Fechada Ganha&quot;, 1, 0) = 1 &amp;&amp; (ISBLANK(Amount) || Amount &lt;= 0)</errorConditionFormula>
+    <description>A partir da Proposta, a oportunidade entra no pipeline e precisa de valor. Só barra quem cria, muda a etapa ou muda o valor: oportunidade antiga sem valor continua editável (o Flow de oportunidade parada precisa gravar nela).</description>
+    <errorConditionFormula>CASE(StageName, &quot;Proposta&quot;, 1, &quot;Negociação&quot;, 1, &quot;Fechada Ganha&quot;, 1, 0) = 1 &amp;&amp; (ISBLANK(Amount) || Amount &lt;= 0) &amp;&amp; (ISNEW() || ISCHANGED(StageName) || ISCHANGED(Amount))</errorConditionFormula>
     <errorDisplayField>Amount</errorDisplayField>
     <errorMessage>Informe o valor a partir da etapa Proposta.</errorMessage>
 </ValidationRule>

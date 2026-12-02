@@ -102,6 +102,13 @@ def test_regra_de_valor_cobre_as_etapas_depois_da_proposta():
     for etapa in ["Proposta", "Negociação", "Fechada Ganha"]:
         assert f'"{etapa}"' in formula
     assert '"Fechada Perdida"' not in formula  # perda sem valor é aceitável
+    # mesma lição da regra da data: só quem cria ou mexe na etapa/valor, senão trava o Flow 3
+    assert "ISNEW()" in formula and "ISCHANGED(StageName)" in formula and "ISCHANGED(Amount)" in formula
+
+
+def test_score_do_lead_limitado_a_0_a_100():
+    formula = ler("objects/Lead/validationRules/Score_Entre_0_e_100.validationRule-meta.xml")         .find("m:errorConditionFormula", NS).text
+    assert "Score_do_Lead__c < 0" in formula and "Score_do_Lead__c > 100" in formula
 
 
 def test_regra_da_data_nao_trava_oportunidade_ja_vencida():
