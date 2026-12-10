@@ -1,0 +1,160 @@
+{
+  "sobras_depois_do_rollback": 0,
+  "limites_da_transacao": {
+    "consultas_teto": 100,
+    "consultas_usadas": 16,
+    "cpu_ms_teto": 10000,
+    "cpu_ms_usado": 1241
+  },
+  "lote_200_oportunidades_para_proposta": {
+    "tarefas_criadas": 200,
+    "dml": 2,
+    "consultas": 0,
+    "cpu_ms": 377
+  },
+  "lote_200_leads": {
+    "na_fila_certa": 200,
+    "salvos": 200,
+    "dml": 2,
+    "consultas": 1,
+    "cpu_ms": 379
+  },
+  "mrr_ativo": 1980.0,
+  "flow2_follow_up": {
+    "tarefas_depois_de_editar_de_novo": 1,
+    "prioridade": "High",
+    "vence_em_2_dias": true,
+    "tarefas_ao_mudar_para_proposta": 1
+  },
+  "flow4_data_da_etapa": {
+    "mudou_de_etapa_volta_para_hoje": true,
+    "data_da_migracao_preservada": true,
+    "criada_hoje_dias": 0,
+    "criada_hoje_entrou_em_hoje": true
+  },
+  "leads_em_fila_hoje": 6,
+  "membros_das_filas": {
+    "Vendas_PME": 0,
+    "Vendas_Enterprise": 0
+  },
+  "flow1_distribuicao": [
+    {
+      "ok": true,
+      "fila_esperada": "Vendas_Enterprise",
+      "porte": "1000+"
+    },
+    {
+      "ok": true,
+      "fila_esperada": "Vendas_Enterprise",
+      "porte": "201-1000"
+    },
+    {
+      "ok": true,
+      "fila_esperada": "Vendas_PME",
+      "porte": "11-50"
+    },
+    {
+      "ok": true,
+      "fila_esperada": "Vendas_PME",
+      "porte": "(vazio)"
+    }
+  ],
+  "regras": [
+    {
+      "ok": true,
+      "mensagem": "Informe e-mail ou telefone.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "lead sem e-mail nem telefone"
+    },
+    {
+      "ok": true,
+      "mensagem": "",
+      "salvou": true,
+      "deveria_salvar": true,
+      "caso": "lead com e-mail"
+    },
+    {
+      "ok": true,
+      "mensagem": "O score do lead vai de 0 a 100.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "score 150"
+    },
+    {
+      "ok": true,
+      "mensagem": "",
+      "salvou": true,
+      "deveria_salvar": true,
+      "caso": "score 100"
+    },
+    {
+      "ok": true,
+      "mensagem": "Informe o motivo da perda.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "perda sem motivo"
+    },
+    {
+      "ok": true,
+      "mensagem": "",
+      "salvou": true,
+      "deveria_salvar": true,
+      "caso": "perda com motivo"
+    },
+    {
+      "ok": true,
+      "mensagem": "Informe o valor a partir da etapa Proposta.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "proposta sem valor"
+    },
+    {
+      "ok": true,
+      "mensagem": "",
+      "salvou": true,
+      "deveria_salvar": true,
+      "caso": "proposta com valor"
+    },
+    {
+      "ok": true,
+      "mensagem": "Oportunidade aberta não pode ter data de fechamento no passado.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "aberta com fechamento no passado"
+    },
+    {
+      "ok": true,
+      "mensagem": "",
+      "salvou": true,
+      "deveria_salvar": true,
+      "caso": "aberta com fechamento no futuro"
+    },
+    {
+      "ok": true,
+      "mensagem": "O fim não pode ser antes do início.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "assinatura com fim antes do início"
+    },
+    {
+      "ok": true,
+      "mensagem": "Informe a data de fim da assinatura cancelada.",
+      "salvou": false,
+      "deveria_salvar": false,
+      "caso": "cancelada sem fim"
+    },
+    {
+      "ok": true,
+      "mensagem": "",
+      "salvou": true,
+      "deveria_salvar": true,
+      "caso": "cancelada com fim"
+    }
+  ],
+  "modo_migracao_no_usuario": false,
+  "falhas": [
+    "fila Vendas_PME sem ninguém: o lead distribuído para ela não é visto",
+    "fila Vendas_Enterprise sem ninguém: o lead distribuído para ela não é visto"
+  ]
+}
