@@ -276,3 +276,21 @@ def test_vendedor_so_le_a_assinatura():
     editaveis = [f.find("m:field", NS).text for f in raiz.findall("m:fieldPermissions", NS)
                  if f.find("m:field", NS).text.startswith("Assinatura__c.") and f.find("m:editable", NS).text == "true"]
     assert editaveis == []
+
+
+SO_LEITURA_PARA_O_VENDEDOR = [
+    # a chave da migração (projeto 03): mudar uma faz a próxima carga duplicar ou sobrescrever outro registro
+    "Account.ID_NovaTech__c", "Contact.ID_NovaTech__c", "Lead.ID_NovaTech__c", "Opportunity.ID_NovaTech__c",
+    # quem mantém é o Flow: voltar a data ou apagar a marca cala o alerta de oportunidade parada
+    "Opportunity.Entrou_na_Etapa_em__c", "Opportunity.Alerta_Parada_Enviado_em__c",
+    # entradas do score do projeto 14: vêm do marketing, e o vendedor inflaria o próprio lead
+    "Lead.Emails_Abertos__c", "Lead.Visitas_ao_Site__c", "Lead.Pediu_Demonstracao__c", "Lead.Participou_de_Webinar__c",
+]
+
+
+@pytest.mark.parametrize("campo", SO_LEITURA_PARA_O_VENDEDOR)
+def test_vendedor_nao_mexe_no_que_o_mede(campo):
+    # achados pela varredura de acesso do projeto 04 em 10/12/2026
+    campos = {f.find("m:field", NS).text: f for f in ler("permissionsets/NovaTech_Vendas.permissionset-meta.xml")
+              .findall("m:fieldPermissions", NS)}
+    assert (campos[campo].find("m:readable", NS).text, campos[campo].find("m:editable", NS).text) == ("true", "false")
