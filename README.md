@@ -82,7 +82,7 @@ Medido na org com [`scripts/conferir.py`](scripts/conferir.py), que roda [`confe
 | Flow 2: follow-up | mudar para Proposta cria **1** tarefa de prioridade alta para daqui a 2 dias; editar de novo não cria outra |
 | Flow 4: data da etapa | criada hoje fica com 0 dias; a data trazida pela migração é preservada; mudar de etapa volta para hoje |
 | Resumo de MRR | R$ 1.290 + R$ 690 ativas e R$ 490 cancelada dão **R$ 1.980** |
-| Lote de 200 leads | 200 na fila certa com **1 consulta**, 2 DML e de 342 a 441 ms de CPU em 5 rodadas |
+| Lote de 200 leads | 200 na fila certa com **1 consulta**, 2 DML e de 342 a 450 ms de CPU em 6 rodadas |
 | Lote de 200 oportunidades para Proposta | 200 tarefas, 0 consultas, de 315 a 503 ms de CPU |
 | Transação inteira | de 1.051 a 1.530 ms de CPU, de um teto de 10.000, e 16 de 100 consultas |
 | Filas de leads | as 2 com o papel `Gerente_Comercial` e subordinados como membro (era 0) |
@@ -99,6 +99,8 @@ Medido na org com [`scripts/conferir.py`](scripts/conferir.py), que roda [`confe
 | Flow 3 falhou na primeira rodada | e-mail de erro do Flow | a regra de data barrava qualquer edição de oportunidade vencida; passou a valer só quando a data muda |
 | `LastStageChangeDate` não aceita carga | migração | campo `Entrou_na_Etapa_em__c` e Flow 4 |
 | Vendedor editava o score do lead | projeto 14 | conjunto `NovaTech_Vendas` com só leitura no score |
+| **Vendedor mudava o MRR pelo qual é medido** | matriz e varredura de acesso do projeto 04, 10/12/2026 | o perfil dizia "ler a assinatura", mas este conjunto somava criar, editar e apagar. Assinatura só leitura, implantado |
+| **Vendedor editava a chave da migração, a data da etapa, a marca do alerta e as entradas do score** | a mesma varredura | 10 campos só leitura; os Flows que gravam as datas rodam no contexto do sistema, e a conferência passou depois |
 
 As alternativas descartadas em cada decisão (Apex, regra de atribuição, CPQ, change set...) e o custo de cada escolha estão em [`docs/decisoes.md`](docs/decisoes.md). O que fazer quando algo quebra está no [runbook](docs/runbook.md).
 
@@ -175,9 +177,9 @@ tests/                  testes dos metadados (pytest)
 4. **Proof:** 13 of 13 rule cases correct; 200 leads routed with **1 query**; the org matches git in **61 of 61 files**.
 5. **What went wrong:** the check found **both lead queues with no members**, caused by the test that banned queue members to keep emails out of the repo. And continuous deployment had never run: the secret was missing, and the job skipped while showing success.
 
-**Measured in the org** ([`medicoes/conferencia.json`](medicoes/conferencia.json)): all 7 rules block the bad record with the right message and let the good one through; lead routing sends 201+ employee companies to Enterprise and the rest to SMB; moving to Proposal creates exactly one high-priority task due in 2 days; the stage-entry date is preserved for migrated records and reset on stage change; R$ 1,290 + R$ 690 active and R$ 490 cancelled subscriptions roll up to **R$ 1,980**; 200 leads routed with 1 query and 342 to 441 ms CPU over 5 runs; 200 opportunities moved to Proposal create 200 tasks with 0 queries; 0 records left behind. The scheduled stalled-deal Flow is active and created 7 tasks over 4 days for 5 stalled deals.
+**Measured in the org** ([`medicoes/conferencia.json`](medicoes/conferencia.json)): all 7 rules block the bad record with the right message and let the good one through; lead routing sends 201+ employee companies to Enterprise and the rest to SMB; moving to Proposal creates exactly one high-priority task due in 2 days; the stage-entry date is preserved for migrated records and reset on stage change; R$ 1,290 + R$ 690 active and R$ 490 cancelled subscriptions roll up to **R$ 1,980**; 200 leads routed with 1 query and 342 to 450 ms CPU over 6 runs; 200 opportunities moved to Proposal create 200 tasks with 0 queries; 0 records left behind. The scheduled stalled-deal Flow is active and created 7 tasks over 4 days for 5 stalled deals.
 
-**Findings fixed in the review:** queue members by role (`Gerente_Comercial` and subordinates, the 15 sellers) instead of none, deployed and checked in the org; the test now bans only user members. Earlier: a validation rule that blocked any edit of overdue deals (now only on change), `LastStageChangeDate` not accepting loads (new field and Flow 4), sellers able to edit the lead score.
+**Findings fixed in the review:** queue members by role (`Gerente_Comercial` and subordinates, the 15 sellers) instead of none, deployed and checked in the org; the test now bans only user members. The project 04 access sweep then showed this repo's seller permission set letting reps edit and delete subscriptions (their own MRR), the migration key, the stage-entry date, the stalled-alert mark and the score inputs; all read-only now, deployed, and the check still passes. Earlier: a validation rule that blocked any edit of overdue deals (now only on change), `LastStageChangeDate` not accepting loads (new field and Flow 4), sellers able to edit the lead score.
 
 **Limits:** one Developer Edition org, no sandbox; GitHub Actions deployment does not run until the `SF_AUTH_URL` secret exists; Enterprise and SMB queues share the same people; the scheduled Flow is checked by its output, not by the script; the check runs as an admin (per-role access is checked in project 04).
 

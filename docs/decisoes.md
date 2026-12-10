@@ -10,7 +10,7 @@ Cada decisão traz o que foi descartado e o que a escolha custa. O "o quê" de c
 | Process Builder ou Workflow Rule | descontinuados pela Salesforce |
 | **Flow acionado por registro e Flow agendado** (escolhida) | quem administra a org lê e muda sem código; o Flow antes de salvar (Flow 4) não gasta DML |
 
-**Custo:** Flow não tem teste unitário como o Apex. Por isso existe [`scripts/apex/conferir_na_org.apex`](../scripts/apex/conferir_na_org.apex), que exercita os Flows na org e desfaz tudo. O lote de 200 mostrou que o custo é baixo: 200 leads distribuídos com **1 consulta** e de 342 a 441 ms de CPU em 5 rodadas, porque a plataforma junta o "Get Records" de cada lead numa consulta só.
+**Custo:** Flow não tem teste unitário como o Apex. Por isso existe [`scripts/apex/conferir_na_org.apex`](../scripts/apex/conferir_na_org.apex), que exercita os Flows na org e desfaz tudo. O lote de 200 mostrou que o custo é baixo: 200 leads distribuídos com **1 consulta** e de 342 a 450 ms de CPU em 6 rodadas, porque a plataforma junta o "Get Records" de cada lead numa consulta só.
 
 ## 2. Distribuição de leads em Flow, não em regra de atribuição
 
@@ -76,3 +76,4 @@ As regras de data de fechamento e de valor barram `ISNEW()` ou `ISCHANGED(...)`,
 3. **Vendedor podia editar o score do lead.** Achado no projeto 14; o conjunto `NovaTech_Vendas` passou a dar só leitura, e 15 pessoas perderam a edição.
 4. **Filas sem ninguém** (revisão de 10/12/2026). A conferência na org achou 0 membros; o teste que proibia qualquer membro para não gravar e-mail foi o que causou. Nenhum lead real tinha sido distribuído ainda, porque os 6.347 entraram em modo migração.
 5. **O deploy contínuo nunca rodou** (revisão de 10/12/2026). Sem o segredo, o workflow pulava e aparecia como sucesso.
+6. **O vendedor mexia no que o mede** (revisão de 10/12/2026, achado pela matriz e pela varredura de acesso do projeto 04). Permissão no Salesforce só soma: o perfil do projeto 04 dizia "ler a assinatura", e o `NovaTech_Vendas` daqui dava criar, editar e apagar, o que mudava o MRR das contas do próprio vendedor. Também editava a chave da migração, a data de entrada na etapa, a marca do alerta de parada e as entradas do score. Assinatura e 10 campos passaram a só leitura, com teste; implantado, e a conferência na org passou depois (os Flows rodam no contexto do sistema).
