@@ -3,6 +3,11 @@
     <doesIncludeBosses>true</doesIncludeBosses>
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>Vendas PME</name>
+    <queueMembers>
+        <roleAndSubordinates>
+            <roleAndSubordinate>Gerente_Comercial</roleAndSubordinate>
+        </roleAndSubordinates>
+    </queueMembers>
     <queueSobject>
         <sobjectType>Lead</sobjectType>
     </queueSobject>

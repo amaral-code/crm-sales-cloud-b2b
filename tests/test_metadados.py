@@ -250,8 +250,17 @@ def test_painel_usa_os_cinco_relatorios():
 
 
 def test_nenhum_email_ou_usuario_no_repositorio():
-    # painel com usuário fixo e fila com membro gravariam o e-mail de quem configurou
+    # painel com usuário fixo e fila com membro por usuário gravariam o e-mail de quem configurou;
+    # membro por papel não grava ninguém (revisão de 10/12/2026: proibir todo membro deixou as filas vazias)
     for p in FONTE.rglob("*-meta.xml"):
         texto = p.read_text(encoding="utf-8")
         assert not re.search(r"[\w.+-]+@[\w-]+\.(com|br|org|net)\b", texto), p.name
-        assert "<runningUser>" not in texto and "<queueMembers>" not in texto
+        assert "<runningUser>" not in texto and "<users>" not in texto
+
+
+@pytest.mark.parametrize("fila", ["Vendas_Enterprise", "Vendas_PME"])
+def test_fila_de_leads_tem_quem_veja(fila):
+    """Lead distribuído para fila sem membro não é visto por ninguém (achado da conferência na org)."""
+    papeis = [e.text for e in ler(f"queues/{fila}.queue-meta.xml").iter(
+        "{http://soap.sforce.com/2006/04/metadata}roleAndSubordinate")]
+    assert papeis == ["Gerente_Comercial"]
