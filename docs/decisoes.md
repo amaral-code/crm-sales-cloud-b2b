@@ -10,7 +10,7 @@ Cada decisão traz o que foi descartado e o que a escolha custa. O "o quê" de c
 | Process Builder ou Workflow Rule | descontinuados pela Salesforce |
 | **Flow acionado por registro e Flow agendado** (escolhida) | quem administra a org lê e muda sem código; o Flow antes de salvar (Flow 4) não gasta DML |
 
-**Custo:** Flow não tem teste unitário como o Apex. Por isso existe [`scripts/apex/conferir_na_org.apex`](../scripts/apex/conferir_na_org.apex), que exercita os Flows na org e desfaz tudo. O lote de 200 mostrou que o custo é baixo: 200 leads distribuídos com **1 consulta** e 342 ms de CPU, porque a plataforma junta o "Get Records" de cada lead numa consulta só.
+**Custo:** Flow não tem teste unitário como o Apex. Por isso existe [`scripts/apex/conferir_na_org.apex`](../scripts/apex/conferir_na_org.apex), que exercita os Flows na org e desfaz tudo. O lote de 200 mostrou que o custo é baixo: 200 leads distribuídos com **1 consulta** e de 342 a 441 ms de CPU em 5 rodadas, porque a plataforma junta o "Get Records" de cada lead numa consulta só.
 
 ## 2. Distribuição de leads em Flow, não em regra de atribuição
 
@@ -55,7 +55,7 @@ As regras de data de fechamento e de valor barram `ISNEW()` ou `ISCHANGED(...)`,
 | --- | --- |
 | Sem membro no repositório, adicionado à mão no Setup (o que existia) | ninguém adicionou: as 2 filas estavam com **0 membros** |
 | Membro por usuário | grava o usuário no metadado e quebra quando a pessoa sai |
-| **Membro por papel: `Gerente_Comercial` e subordinados** (escolhida) | os 15 vendedores e quem está acima deles veem as duas filas; quem entra no time herda pelo papel |
+| **Membro por papel: `Gerente_Comercial` e subordinados** (escolhida) | os 15 vendedores e quem está acima deles veem as duas filas; quem entra no time herda pelo papel. Implantado em 10/12/2026; a conferência e o drift passaram depois |
 
 **Custo:** Enterprise e PME veem as mesmas pessoas. Separar o time por segmento é decisão comercial, que os papéis por região do projeto 04 não modelam.
 

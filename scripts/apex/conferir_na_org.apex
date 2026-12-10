@@ -12,6 +12,8 @@ dup.OptAllOrNone = false;
 Date hoje = Date.today();
 try {
     r.put('modo_migracao_no_usuario', FeatureManagement.checkPermission('Modo_Migracao'));
+    // antes de criar qualquer registro: depois, a contagem incluiria os leads de teste desta transação
+    r.put('leads_em_fila_antes_do_teste', [SELECT COUNT() FROM Lead WHERE Owner.Type = 'Queue' AND IsConverted = false]);
     Map<String, Id> fila = new Map<String, Id>();
     for (Group g : [SELECT Id, DeveloperName FROM Group WHERE Type = 'Queue' AND DeveloperName IN ('Vendas_Enterprise', 'Vendas_PME')]) {
         fila.put(g.DeveloperName, g.Id);
@@ -79,7 +81,6 @@ try {
         membros.put((String) g.get('nome'), (Integer) g.get('n'));
     }
     r.put('membros_das_filas', membros);
-    r.put('leads_em_fila_hoje', [SELECT COUNT() FROM Lead WHERE Owner.Type = 'Queue' AND IsConverted = false]);
 
     // ---------- Flow 2: follow-up quando a oportunidade muda para Proposta; Flow 4: data da etapa ----------
     Opportunity o = new Opportunity(Name = 'Follow-up', AccountId = conta.Id, StageName = 'Qualificação', CloseDate = hoje.addDays(30));

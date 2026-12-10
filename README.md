@@ -82,9 +82,10 @@ Medido na org com [`scripts/conferir.py`](scripts/conferir.py), que roda [`confe
 | Flow 2: follow-up | mudar para Proposta cria **1** tarefa de prioridade alta para daqui a 2 dias; editar de novo não cria outra |
 | Flow 4: data da etapa | criada hoje fica com 0 dias; a data trazida pela migração é preservada; mudar de etapa volta para hoje |
 | Resumo de MRR | R$ 1.290 + R$ 690 ativas e R$ 490 cancelada dão **R$ 1.980** |
-| Lote de 200 leads | 200 na fila certa com **1 consulta**, 2 DML e 342 ms de CPU |
-| Lote de 200 oportunidades para Proposta | 200 tarefas, 0 consultas, 315 ms de CPU |
-| Transação inteira | 1.051 ms de 10.000 de CPU e 14 de 100 consultas |
+| Lote de 200 leads | 200 na fila certa com **1 consulta**, 2 DML e de 342 a 441 ms de CPU em 5 rodadas |
+| Lote de 200 oportunidades para Proposta | 200 tarefas, 0 consultas, de 315 a 503 ms de CPU |
+| Transação inteira | de 1.051 a 1.530 ms de CPU, de um teto de 10.000, e 16 de 100 consultas |
+| Filas de leads | as 2 com o papel `Gerente_Comercial` e subordinados como membro (era 0) |
 | Registros que sobraram na org | **0** |
 | Flow 3, agendado | não roda numa transação; na org, o agendamento está ativo e criou 7 tarefas em 4 dias para as 5 oportunidades paradas, sem repetir na mesma semana |
 | Org contra o git ([`scripts/drift.py`](scripts/drift.py)) | **61 de 61 arquivos iguais** ([`medicoes/drift.json`](medicoes/drift.json)) |
@@ -93,7 +94,7 @@ Medido na org com [`scripts/conferir.py`](scripts/conferir.py), que roda [`confe
 
 | Achado | Como apareceu | O que foi feito |
 | --- | --- | --- |
-| **Filas de leads sem ninguém** | a conferência contou 0 membros nas duas filas | membro por papel (`Gerente_Comercial` e subordinados, os 15 vendedores); o teste que proibia qualquer membro agora proíbe só membro por usuário. Nenhum lead real tinha sido distribuído: os 6.347 entraram em modo migração |
+| **Filas de leads sem ninguém** | a conferência contou 0 membros nas duas filas | membro por papel (`Gerente_Comercial` e subordinados, os 15 vendedores), implantado em 10/12/2026 e conferido na org; o teste que proibia qualquer membro agora proíbe só membro por usuário. Nenhum lead real tinha sido distribuído: os 6.347 entraram em modo migração |
 | **Deploy contínuo que nunca rodou** | o segredo `SF_AUTH_URL` não existe; o job pulava e aparecia como sucesso | escrito aqui e no runbook; criar o segredo é do dono da org |
 | Flow 3 falhou na primeira rodada | e-mail de erro do Flow | a regra de data barrava qualquer edição de oportunidade vencida; passou a valer só quando a data muda |
 | `LastStageChangeDate` não aceita carga | migração | campo `Entrou_na_Etapa_em__c` e Flow 4 |
@@ -174,9 +175,9 @@ tests/                  testes dos metadados (pytest)
 4. **Proof:** 13 of 13 rule cases correct; 200 leads routed with **1 query**; the org matches git in **61 of 61 files**.
 5. **What went wrong:** the check found **both lead queues with no members**, caused by the test that banned queue members to keep emails out of the repo. And continuous deployment had never run: the secret was missing, and the job skipped while showing success.
 
-**Measured in the org** ([`medicoes/conferencia.json`](medicoes/conferencia.json)): all 7 rules block the bad record with the right message and let the good one through; lead routing sends 201+ employee companies to Enterprise and the rest to SMB; moving to Proposal creates exactly one high-priority task due in 2 days; the stage-entry date is preserved for migrated records and reset on stage change; R$ 1,290 + R$ 690 active and R$ 490 cancelled subscriptions roll up to **R$ 1,980**; 200 leads routed with 1 query and 342 ms CPU; 200 opportunities moved to Proposal create 200 tasks with 0 queries; 0 records left behind. The scheduled stalled-deal Flow is active and created 7 tasks over 4 days for 5 stalled deals.
+**Measured in the org** ([`medicoes/conferencia.json`](medicoes/conferencia.json)): all 7 rules block the bad record with the right message and let the good one through; lead routing sends 201+ employee companies to Enterprise and the rest to SMB; moving to Proposal creates exactly one high-priority task due in 2 days; the stage-entry date is preserved for migrated records and reset on stage change; R$ 1,290 + R$ 690 active and R$ 490 cancelled subscriptions roll up to **R$ 1,980**; 200 leads routed with 1 query and 342 to 441 ms CPU over 5 runs; 200 opportunities moved to Proposal create 200 tasks with 0 queries; 0 records left behind. The scheduled stalled-deal Flow is active and created 7 tasks over 4 days for 5 stalled deals.
 
-**Findings fixed in the review:** queue members by role (`Gerente_Comercial` and subordinates, the 15 sellers) instead of none; the test now bans only user members. Earlier: a validation rule that blocked any edit of overdue deals (now only on change), `LastStageChangeDate` not accepting loads (new field and Flow 4), sellers able to edit the lead score.
+**Findings fixed in the review:** queue members by role (`Gerente_Comercial` and subordinates, the 15 sellers) instead of none, deployed and checked in the org; the test now bans only user members. Earlier: a validation rule that blocked any edit of overdue deals (now only on change), `LastStageChangeDate` not accepting loads (new field and Flow 4), sellers able to edit the lead score.
 
 **Limits:** one Developer Edition org, no sandbox; GitHub Actions deployment does not run until the `SF_AUTH_URL` secret exists; Enterprise and SMB queues share the same people; the scheduled Flow is checked by its output, not by the script; the check runs as an admin (per-role access is checked in project 04).
 
