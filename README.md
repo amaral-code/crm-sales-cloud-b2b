@@ -4,7 +4,44 @@
 
 [English below](#english)
 
-CRM de vendas da NovaTech montado no Salesforce Sales Cloud, **todo em código**: objeto e campos customizados, etapas, regras, filas, automações, relatórios e painel estão em `force-app/` e sobem para a org com um comando. É o projeto 02 de uma série sobre a mesma empresa fictícia; usa as etapas do [gerador de dados](https://github.com/amaral-code/novatech-data-generator), do [SQL](https://github.com/amaral-code/sql-revops-analytics) e do [dashboard no Tableau](https://github.com/amaral-code/tableau-sales-funnel).
+**O CRM de vendas da NovaTech no Salesforce, inteiro em código.** Objeto, campos, etapas, regras, filas, 4 Flows, relatórios e painel estão em `force-app/`, sobem para a org com um comando e são conferidos lá por um script que desfaz o que cria. É a org onde os projetos seguintes carregam dados, servem score e montam telas.
+
+## Como explicar em 1 minuto
+
+1. **Problema:** a análise do funil (projetos 09 e 10) mostrou onde a NovaTech perde dinheiro: proposta sem follow-up, oportunidade parada que ninguém vê, perda sem motivo, MRR digitado à mão.
+2. **Decisão:** resolver com o que a plataforma já tem antes de escrever código: Flow em vez de Apex, campo padrão antes de campo novo, objeto Assinatura com resumo em vez de número digitado, e uma **permissão de modo migração** para a carga não brigar com as regras.
+3. **Engenharia:** metadado versionado e implantado por manifesto, 49 testes sem org no CI, e um **script que confere na org** as 7 regras, os Flows e um lote de 200 registros, dentro de um savepoint.
+4. **Prova:** 13 de 13 casos de regra certos; 200 leads distribuídos com **1 consulta**; a org bate com o git em **61 de 61 arquivos**.
+5. **O que deu errado:** a conferência achou as **duas filas de leads sem ninguém**. O teste que proibia membro na fila, para não gravar e-mail, era a causa. E o deploy contínuo nunca tinha rodado: faltava o segredo, e o job pulava aparecendo como sucesso.
+
+## Onde ele entra
+
+```mermaid
+flowchart LR
+    G["01 gerador de dados"] --> CRM["02 CRM de vendas<br/>esta org"]
+    A["09 SQL · 10 Tableau<br/>onde o funil perde"] --> CRM
+    CRM --> M["03 migração<br/>14.320 registros pelo id externo"]
+    CRM --> S["04 Service Cloud<br/>casos, papéis, segurança"]
+    CRM --> L["14 lead scoring<br/>score volta para o lead"]
+    CRM --> U["21 componente LWC<br/>com Apex"]
+    CRM --> Q["30 CPQ<br/>aprovação de desconto"]
+    CRM --> IA["20 assistente de IA"]
+```
+
+## O que rodou e onde
+
+| Peça | Ferramenta | Onde roda | Por quê |
+| --- | --- | --- | --- |
+| Modelo de dados | objeto `Assinatura__c`, 26 campos, conjunto de valores global | org Developer Edition | MRR calculado pelas assinaturas ativas |
+| Regras | 7 regras de validação com `$Permission.Modo_Migracao` | org | barram o erro na entrada, menos na carga |
+| Automação | 3 Flows acionados por registro e 1 agendado | org | administrável sem código; o agendado roda todo dia às 8h |
+| Distribuição | 2 filas com membro por papel | org | lead de empresa grande vai para Enterprise |
+| Análise | 5 relatórios e 1 painel | org | funil, win rate, pipeline, leads, paradas |
+| Versionamento | Salesforce DX, API 68.0, `manifest/package.xml` | git | cada peça pelo nome; retrieve e deploy repetíveis |
+| CI | GitHub Actions: ruff, 49 testes pytest, conversão do manifesto | Linux | confere os metadados sem precisar de org |
+| CD | deploy de teste (`--dry-run`) a cada push; implantação manual | GitHub Actions | **não roda**: falta o segredo `SF_AUTH_URL` |
+| Conferência | Apex anônimo com savepoint + Python | org | prova o comportamento e desfaz tudo |
+| Drift | retrieve do manifesto comparado ao git | local | acusa mudança feita pelo Setup |
 
 ## Problema
 
@@ -36,18 +73,42 @@ Princípio: **usar o padrão do Salesforce antes de criar campo novo** (`LeadSou
 
 ## Resultado
 
-Tudo testado numa org Developer Edition:
+Medido na org com [`scripts/conferir.py`](scripts/conferir.py), que roda [`conferir_na_org.apex`](scripts/apex/conferir_na_org.apex) dentro de um savepoint ([`medicoes/conferencia.json`](medicoes/conferencia.json)):
 
-- **Regras:** as 7 barraram o registro errado com a mensagem certa ("Informe o motivo da perda.", "O score do lead vai de 0 a 100." ...) e deixaram passar o registro correto.
-- **Flow 1:** lead de 1000+ funcionários foi para Vendas Enterprise; de 11-50 e sem porte, para Vendas PME.
-- **Flow 2:** a mudança para Proposta criou **uma** tarefa com vencimento em 2 dias; editar a oportunidade de novo não criou outra.
-- **Flow 3:** a primeira rodada **falhou**, e o erro era de projeto: as 13 oportunidades paradas da org tinham data de fechamento vencida, e a regra da data barrava qualquer edição delas, inclusive o Flow gravar a data do alerta. A regra passou a barrar só quem cria ou muda a data para o passado (e a do valor ganhou a mesma correção). Na rodada seguinte, as 13 ganharam tarefa; numa terceira, logo depois, **nenhuma tarefa repetida** (trava de 7 dias).
-- **Flow 4:** oportunidade criada hoje ficou com 0 dias na etapa; criada com a data de 01/10, com 62; mudar de etapa voltou para hoje.
-- **Assinatura:** conta com assinaturas ativas de R$ 1.290 e R$ 690 e uma cancelada de R$ 490 ficou com **MRR ativo de R$ 1.980**.
-- **Migração:** com o Modo migração, a mesma linha carregada 2 vezes por upsert virou **1** oportunidade, sem tarefa e sem trocar dono de lead; sem ele, tudo voltou a valer.
-- **CI:** 46 testes conferem os metadados sem precisar de org (manifesto e arquivos batem um a um, listas iguais às do gerador, toda regra respeita o modo migração, Flows ativos, nenhum e-mail no repositório), e a Salesforce CLI converte o manifesto para o formato de deploy.
+| O que | Resultado |
+| --- | --- |
+| 7 regras, 13 casos (o errado barrado, o certo salvo) | **13 de 13**, cada um com a mensagem certa ("Informe o motivo da perda.", "O score do lead vai de 0 a 100." ...) |
+| Flow 1: distribuição | 1000+ e 201-1000 para Vendas Enterprise; 11-50 e sem porte para Vendas PME |
+| Flow 2: follow-up | mudar para Proposta cria **1** tarefa de prioridade alta para daqui a 2 dias; editar de novo não cria outra |
+| Flow 4: data da etapa | criada hoje fica com 0 dias; a data trazida pela migração é preservada; mudar de etapa volta para hoje |
+| Resumo de MRR | R$ 1.290 + R$ 690 ativas e R$ 490 cancelada dão **R$ 1.980** |
+| Lote de 200 leads | 200 na fila certa com **1 consulta**, 2 DML e 342 ms de CPU |
+| Lote de 200 oportunidades para Proposta | 200 tarefas, 0 consultas, 315 ms de CPU |
+| Transação inteira | 1.051 ms de 10.000 de CPU e 14 de 100 consultas |
+| Registros que sobraram na org | **0** |
+| Flow 3, agendado | não roda numa transação; na org, o agendamento está ativo e criou 7 tarefas em 4 dias para as 5 oportunidades paradas, sem repetir na mesma semana |
+| Org contra o git ([`scripts/drift.py`](scripts/drift.py)) | **61 de 61 arquivos iguais** ([`medicoes/drift.json`](medicoes/drift.json)) |
 
-Os dados da NovaTech entram no projeto 03 (migração), que usa o id externo e o modo migração preparados aqui; até lá os relatórios mostram só o que existir na org.
+## Falhas e achados
+
+| Achado | Como apareceu | O que foi feito |
+| --- | --- | --- |
+| **Filas de leads sem ninguém** | a conferência contou 0 membros nas duas filas | membro por papel (`Gerente_Comercial` e subordinados, os 15 vendedores); o teste que proibia qualquer membro agora proíbe só membro por usuário. Nenhum lead real tinha sido distribuído: os 6.347 entraram em modo migração |
+| **Deploy contínuo que nunca rodou** | o segredo `SF_AUTH_URL` não existe; o job pulava e aparecia como sucesso | escrito aqui e no runbook; criar o segredo é do dono da org |
+| Flow 3 falhou na primeira rodada | e-mail de erro do Flow | a regra de data barrava qualquer edição de oportunidade vencida; passou a valer só quando a data muda |
+| `LastStageChangeDate` não aceita carga | migração | campo `Entrou_na_Etapa_em__c` e Flow 4 |
+| Vendedor editava o score do lead | projeto 14 | conjunto `NovaTech_Vendas` com só leitura no score |
+
+As alternativas descartadas em cada decisão (Apex, regra de atribuição, CPQ, change set...) e o custo de cada escolha estão em [`docs/decisoes.md`](docs/decisoes.md). O que fazer quando algo quebra está no [runbook](docs/runbook.md).
+
+## Limites
+
+- **Uma org Developer Edition, sem sandbox.** Não há separação entre homologação e produção; o `--dry-run` faz o papel da homologação.
+- **O deploy pelo GitHub Actions não roda** até o segredo `SF_AUTH_URL` ser criado. Hoje a implantação é feita pela CLI, de uma máquina conectada.
+- **Enterprise e PME veem as mesmas pessoas.** Separar o time por segmento é decisão comercial que os papéis por região (projeto 04) não modelam.
+- **O Flow 3 não é conferido pelo script**, só pelo que ele já criou na org.
+- **A conferência roda como administrador.** O que um vendedor vê e edita é conferido no projeto 04 (matriz de acesso).
+- O CPU medido inclui automação de outros projetos na mesma org (por exemplo, o trigger de lead do projeto 21).
 
 ## Como usar
 
@@ -59,7 +120,7 @@ sf org assign permset --name NovaTech_Vendas --target-org novatech
 
 Campo criado por metadado nasce invisível: o conjunto de permissões `NovaTech_Vendas` libera os campos e o objeto Assinatura (os calculados, só leitura). O `NovaTech_Migracao` é só para a carga: atribua antes e retire depois. As filas sobem sem membros; adicione o time em Setup → Filas.
 
-Testes locais: `pip install pytest && pytest -q`.
+Testes locais: `pip install pytest && pytest -q`. Conferência na org e drift: `python scripts/conferir.py` e `python scripts/drift.py`.
 
 ## CI/CD
 
@@ -67,7 +128,7 @@ Testes locais: `pip install pytest && pytest -q`.
 | --- | --- | --- |
 | CI (`ci.yml`) | push e pull request | lint com ruff; testes dos metadados e conversão do manifesto para o formato de deploy |
 | Release (`release.yml`) | tag `v*` | roda os testes de novo, gera o pacote de metadados pronto para implantar e publica a release sozinho |
-| Deploy (`deploy.yml`) | push na main que mexe em metadado; manual | deploy de teste na org (`--dry-run`, não grava); o manual com `implantar` grava |
+| Deploy (`deploy.yml`) | push na main que mexe em metadado; manual | deploy de teste na org (`--dry-run`, não grava); o manual com `implantar` grava. **Sem o segredo `SF_AUTH_URL`, que ainda não existe, só avisa e pula** |
 | Dependabot | todo mês | pull request para atualizar actions e dependências; o CI decide se entra |
 
 Nova versão: `git tag vX.Y.Z && git push origin vX.Y.Z`.
@@ -78,7 +139,7 @@ O deploy entra na org pelo segredo `SF_AUTH_URL` do repositório. Para criar, co
 sf org display --target-org novatech --verbose --json | python -c "import json,sys; print(json.load(sys.stdin)['result']['sfdxAuthUrl'], end='')" | gh secret set SF_AUTH_URL -R amaral-code/crm-sales-cloud-b2b
 ```
 
-Sem o segredo, o workflow avisa e não falha.
+Sem o segredo, o workflow avisa e não falha, e por isso aparece como sucesso sem ter feito nada.
 
 ## Estrutura
 
@@ -94,7 +155,9 @@ force-app/main/default/
   reports/ dashboards/  pasta NovaTech_Vendas
   layouts/ permissionsets/
 manifest/package.xml    cada peça pelo nome de API
-docs/especificacao.md
+docs/                   especificação, decisões e runbook
+scripts/                conferência na org (Apex + Python) e drift
+medicoes/               resultado da conferência e do drift
 tests/                  testes dos metadados (pytest)
 ```
 
@@ -102,13 +165,22 @@ tests/                  testes dos metadados (pytest)
 
 ## English
 
-NovaTech's B2B sales CRM on Salesforce Sales Cloud, **fully as code**: a custom object and fields, stages, validation rules, queues, Flows, reports and dashboard live in `force-app/` and deploy with one command. Project 02 of a series about the same fictional company; it reuses the funnel stages from the [data generator](https://github.com/amaral-code/novatech-data-generator), the [SQL analysis](https://github.com/amaral-code/sql-revops-analytics) and the [Tableau dashboard](https://github.com/amaral-code/tableau-sales-funnel).
+**NovaTech's sales CRM on Salesforce, fully as code.** Object, fields, stages, rules, queues, 4 Flows, reports and dashboard live in `force-app/`, deploy with one command, and are checked in the org by a script that rolls back everything it creates. It is the org where later projects load data, serve scores and build UI.
 
-**Problem.** Proposal → Negotiation is the biggest funnel bottleneck (74.0% conversion, project 09); stalled opportunities go unnoticed; losses without a reason and proposals without an amount break forecasting; enterprise leads land in the same queue as small ones; account MRR was a typed number although one account holds several subscriptions.
+**The one-minute version.**
+1. **Problem:** the funnel analysis (projects 09 and 10) showed where NovaTech loses money: proposals without follow-up, stalled deals nobody sees, losses without a reason, hand-typed MRR.
+2. **Decision:** use what the platform already has before writing code: Flow instead of Apex, standard fields before custom ones, a Subscription object with a roll-up instead of a typed number, and a **migration-mode custom permission** so the data load does not fight the rules.
+3. **Engineering:** versioned metadata deployed by manifest, 49 org-free tests in CI, and a **script that checks the org** (7 rules, the Flows and a 200-record batch) inside a savepoint.
+4. **Proof:** 13 of 13 rule cases correct; 200 leads routed with **1 query**; the org matches git in **61 of 61 files**.
+5. **What went wrong:** the check found **both lead queues with no members**, caused by the test that banned queue members to keep emails out of the repo. And continuous deployment had never run: the secret was missing, and the job skipped while showing success.
 
-**Solution.** A `Assinatura__c` (subscription) custom object, detail of Account, whose active MRR rolls up to the account; 26 custom fields (company size as a global value set shared by Lead and Account; days in current stage as a formula); picklists matching the generator; 6 stages with probabilities 10/25/50/75/100/0; 7 validation rules; and 4 Flows: lead routing to the Enterprise or SMB queue by company size, a follow-up task 2 days after an opportunity **changes to** Proposal, and a daily 8 a.m. scheduled alert for opportunities stuck over 30 days in a stage (at most once a week), plus a before-save Flow that records the day an opportunity entered its stage. Migration-ready: a unique external id on 5 objects and a **Migration mode** custom permission that only the data load gets, which skips the 7 rules and Flows 1 and 2. Plus 5 reports and a sales manager dashboard. Full spec with every API name: [`docs/especificacao.md`](docs/especificacao.md) (Portuguese).
+**Measured in the org** ([`medicoes/conferencia.json`](medicoes/conferencia.json)): all 7 rules block the bad record with the right message and let the good one through; lead routing sends 201+ employee companies to Enterprise and the rest to SMB; moving to Proposal creates exactly one high-priority task due in 2 days; the stage-entry date is preserved for migrated records and reset on stage change; R$ 1,290 + R$ 690 active and R$ 490 cancelled subscriptions roll up to **R$ 1,980**; 200 leads routed with 1 query and 342 ms CPU; 200 opportunities moved to Proposal create 200 tasks with 0 queries; 0 records left behind. The scheduled stalled-deal Flow is active and created 7 tasks over 4 days for 5 stalled deals.
 
-**Result.** Tested in a Developer Edition org: all 7 rules blocked the invalid record and let the valid one through; Flow 1 routed a 1000+ employee lead to Enterprise and the others to SMB; Flow 2 created exactly one task due in 2 days and none on later edits; Flow 3's first run **failed** for a design reason: all 13 stalled opportunities had overdue close dates and the close date rule blocked any edit, including the Flow's. The rule now only fires on create or when the date changes; the next run created 13 tasks, and a third one right after created **none** (7 day guard). Subscriptions of R$ 1,290 and R$ 690 active plus R$ 490 cancelled rolled up to an active MRR of **R$ 1,980**. With Migration mode, upserting the same row twice produced **1** opportunity, no task and no owner change. CI runs 46 org-free tests on the metadata and converts the manifest with the Salesforce CLI.
+**Findings fixed in the review:** queue members by role (`Gerente_Comercial` and subordinates, the 15 sellers) instead of none; the test now bans only user members. Earlier: a validation rule that blocked any edit of overdue deals (now only on change), `LastStageChangeDate` not accepting loads (new field and Flow 4), sellers able to edit the lead score.
+
+**Limits:** one Developer Edition org, no sandbox; GitHub Actions deployment does not run until the `SF_AUTH_URL` secret exists; Enterprise and SMB queues share the same people; the scheduled Flow is checked by its output, not by the script; the check runs as an admin (per-role access is checked in project 04).
+
+Rejected alternatives and costs: [`docs/decisoes.md`](docs/decisoes.md). Runbook: [`docs/runbook.md`](docs/runbook.md) (both in Portuguese).
 
 **Usage.**
 
@@ -116,6 +188,8 @@ NovaTech's B2B sales CRM on Salesforce Sales Cloud, **fully as code**: a custom 
 sf org login web --alias novatech
 sf project deploy start --manifest manifest/package.xml --target-org novatech --test-level NoTestRun
 sf org assign permset --name NovaTech_Vendas --target-org novatech
+python scripts/conferir.py   # behaviour check with rollback
+python scripts/drift.py      # org vs git
 ```
 
 ## Licença · License
