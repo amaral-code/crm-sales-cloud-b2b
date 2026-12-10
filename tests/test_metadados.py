@@ -264,3 +264,15 @@ def test_fila_de_leads_tem_quem_veja(fila):
     papeis = [e.text for e in ler(f"queues/{fila}.queue-meta.xml").iter(
         "{http://soap.sforce.com/2006/04/metadata}roleAndSubordinate")]
     assert papeis == ["Gerente_Comercial"]
+
+
+def test_vendedor_so_le_a_assinatura():
+    # o MRR da conta é o resumo das assinaturas, e o vendedor é medido por ele: quem é medido
+    # não mexe no número (achado pela matriz de acesso do projeto 04 em 10/12/2026)
+    raiz = ler("permissionsets/NovaTech_Vendas.permissionset-meta.xml")
+    obj = next(o for o in raiz.findall("m:objectPermissions", NS) if o.find("m:object", NS).text == "Assinatura__c")
+    assert {k: obj.find(f"m:{k}", NS).text for k in ("allowRead", "allowCreate", "allowEdit", "allowDelete")} == {
+        "allowRead": "true", "allowCreate": "false", "allowEdit": "false", "allowDelete": "false"}
+    editaveis = [f.find("m:field", NS).text for f in raiz.findall("m:fieldPermissions", NS)
+                 if f.find("m:field", NS).text.startswith("Assinatura__c.") and f.find("m:editable", NS).text == "true"]
+    assert editaveis == []
